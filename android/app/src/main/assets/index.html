@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LeTV</title>
+<link rel="stylesheet" href="style.css">
+<script src="hls.min.js"></script>
+<script src="live_data.js"></script>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<header id="topbar">
+  <div class="brand" onclick="App.go('home')">
+    <span class="logo">▶</span><span>LeTV</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="App.go('settings')" title="设置">⚙</button>
+  </div>
+</header>
+
+<!-- 底部导航 -->
+<nav id="tabbar">
+  <button class="tab active" data-tab="home" onclick="App.go('home')"><span>⌂</span>首页</button>
+  <button class="tab" data-tab="live" onclick="App.go('live')"><span>◉</span>直播</button>
+  <button class="tab" data-tab="fav" onclick="App.go('fav')"><span>☆</span>收藏</button>
+  <button class="tab" data-tab="history" onclick="App.go('history')"><span>◷</span>历史</button>
+  <button class="tab" data-tab="settings" onclick="App.go('settings')"><span>⚙</span>设置</button>
+</nav>
+
+<!-- ============ 首页/搜索 ============ -->
+<section id="page-home" class="page active">
+  <div class="search-bar">
+    <input id="searchInput" type="text" placeholder="搜索电影、剧集..." autocomplete="off">
+    <button id="searchBtn" onclick="App.doSearch()">搜索</button>
+  </div>
+  <div id="sourceChips" class="chips"></div>
+  <section id="hotRecommend" class="hot-recommend">
+    <div class="hot-head">影视榜单推荐</div>
+    <div id="hotTabs" class="hot-tabs"></div>
+    <div id="hotStatus" class="hint" style="padding:12px 10px">榜单加载中…</div>
+    <div id="hotGrid" class="grid"></div>
+  </section>
+  <div id="homeStatus" class="hint">输入关键词开始搜索</div>
+  <div id="searchResults" class="grid"></div>
+  <div id="loadMoreWrap" class="load-more" style="display:none">
+    <button onclick="App.loadMore()">加载更多</button>
+  </div>
+</section>
+
+<!-- ============ 详情/播放 ============ -->
+<section id="page-detail" class="page">
+  <button class="back-btn" onclick="App.go('home')">← 返回</button>
+  <div id="detailInfo" class="detail-head"></div>
+  <div class="player-wrap">
+    <video id="player" controls playsinline webkit-playsinline></video>
+    <div id="playerHint" class="player-hint">选择剧集开始播放</div>
+    <button id="detailFavStar" class="player-fav-star" title="收藏" onclick="App.favoriteVod()">☆</button>
+  </div>
+  <div id="episodeTabs" class="episode-tabs"></div>
+  <div id="episodeList" class="episode-list"></div>
+</section>
+
+<!-- ============ 直播 ============ -->
+<section id="page-live" class="page">
+  <div id="liveSearch" class="search-bar compact">
+    <input id="liveFilter" type="text" placeholder="筛选频道..." oninput="App.onLiveFilter()">
+  </div>
+  <div id="speedLegend" class="speed-legend" aria-label="测速标记说明">
+    <span class="legend-title">速度标记</span>
+    <span class="legend-item"><i class="legend-dot fast"></i>快</span>
+    <span class="legend-item"><i class="legend-dot slow"></i>慢</span>
+    <span class="legend-item"><i class="legend-dot very-slow"></i>极慢</span>
+  </div>
+  <div id="liveLayout" class="live-layout">
+    <div class="live-player-wrap">
+      <video id="livePlayer" controls playsinline webkit-playsinline></video>
+      <div id="livePlayerHint" class="player-hint">选择频道开始播放</div>
+      <button id="liveFavStar" class="player-fav-star" title="收藏频道" onclick="App.favoriteCurrentLive()">☆</button>
+    </div>
+    <div id="channelList" class="channel-list"></div>
+  </div>
+</section>
+
+<!-- ============ 收藏 ============ -->
+<section id="page-fav" class="page">
+  <div id="favTabs" class="fav-tabs">
+    <button class="fav-tab active" data-type="vod" onclick="App.switchFavType('vod')">影片</button>
+    <button class="fav-tab" data-type="live" onclick="App.switchFavType('live')">频道</button>
+  </div>
+  <div id="favFolderBar" class="fav-folders"></div>
+  <div id="favStatus" class="hint" style="display:none"></div>
+  <div id="favGrid" class="grid"></div>
+</section>
+
+<!-- ============ 播放历史 ============ -->
+<section id="page-history" class="page">
+  <div class="history-toolbar">
+    <div id="historyTabs" class="fav-tabs">
+      <button class="fav-tab active" data-type="all" onclick="App.switchHistoryFilter('all')">全部</button>
+      <button class="fav-tab" data-type="vod" onclick="App.switchHistoryFilter('vod')">影片</button>
+      <button class="fav-tab" data-type="live" onclick="App.switchHistoryFilter('live')">频道</button>
+    </div>
+    <button id="historyClear" class="history-clear" onclick="App.clearHistory()">清空历史</button>
+  </div>
+  <div id="historyStatus" class="hint" style="display:none"></div>
+  <div id="historyGrid" class="fav-list"></div>
+</section>
+
+<!-- ============ 设置 ============ -->
+<section id="page-settings" class="page">
+  <h3 class="sec-title">播放偏好</h3>
+  <div class="play-mode-list" id="playModeList">
+    <div class="play-mode-item" data-mode="smooth" onclick="App.setPlayMode('smooth')">
+      <div class="pm-radio"></div>
+      <div class="pm-info"><div class="pm-name">播放优先</div><div class="pm-desc">加大缓冲、优先低码率，网络不稳时更流畅</div></div>
+    </div>
+    <div class="play-mode-item" data-mode="quality" onclick="App.setPlayMode('quality')">
+      <div class="pm-radio"></div>
+      <div class="pm-info"><div class="pm-name">画质优先</div><div class="pm-desc">不锁低码率、优先高清晰度，网络好时画面更佳</div></div>
+    </div>
+    <div class="play-mode-item" data-mode="auto" onclick="App.setPlayMode('auto')">
+      <div class="pm-radio"></div>
+      <div class="pm-info"><div class="pm-name">自适应</div><div class="pm-desc">先用播放优先稳住起播，播放稳定后再按网络自动调整；网络差保流畅、网络好提画质</div></div>
+    </div>
+  </div>
+  <div id="netStatus" class="net-status"></div>
+
+  <h3 class="sec-title">点播源</h3>
+  <div id="vodSourceList" class="source-list"></div>
+  <div class="add-row">
+    <input id="newVodName" type="text" placeholder="源名称">
+    <input id="newVodUrl" type="text" placeholder="API 地址">
+    <button onclick="App.addVodSource()">添加</button>
+  </div>
+
+  <h3 class="sec-title">直播源</h3>
+  <div id="liveSourceList" class="source-list"></div>
+  <div class="add-row">
+    <input id="newLiveName" type="text" placeholder="源名称">
+    <input id="newLiveUrl" type="text" placeholder="m3u 地址">
+    <button onclick="App.addLiveSource()">添加</button>
+  </div>
+
+  <h3 class="sec-title">关于</h3>
+  <div class="about">
+    <p>LeTV Mobile · 独立版</p>
+    <p id="versionInfo">无需服务端，直接连接公开源</p>
+    <p class="tiny">点播源为 Apple CMS v10 接口；直播源为 m3u 播放列表。</p>
+    <p class="tiny">本应用仅用于技术验证与学习研究，不含任何视听内容，详情见免责声明。</p>
+    <p><button class="dlink" onclick="App.showDisclaimer(true)">查看免责声明 ›</button></p>
+  </div>
+</section>
+
+<!-- 收藏文件夹选择弹窗 -->
+<div id="favMask" class="fav-mask">
+  <div class="fav-dialog">
+    <h3 id="favDialogTitle">收藏到…</h3>
+    <div id="favDialogBody"></div>
+    <button class="fav-dialog-close" onclick="App.closeFavDialog()">取消</button>
+  </div>
+</div>
+
+<!-- 免责声明弹窗 -->
+<div id="disclaimerMask" class="disclaimer-mask">
+  <div class="disclaimer-box">
+    <h3>免责声明</h3>
+    <span class="dtag">仅供技术验证 · 学习研究</span>
+    <div class="dbody">
+      <p><b>1. 用途限定。</b>本应用为个人技术验证与学习研究项目，仅演示客户端与公开接口的对接、播放列表解析与视频播放技术，不提供任何影视、直播内容的托管、存储或分发。</p>
+      <p><b>2. 内容来源。</b>应用本身不含任何视听内容，所展示的节目均来自用户在设置中添加的公开接口 / m3u 地址，内容为第三方提供，其合法性、真实性、准确性由内容提供方负责。</p>
+      <p><b>3. 版权归属。</b>相关节目版权归原权利人所有。使用者应自行确认所访问内容在所在国家或地区的合法性，遵守当地法律法规，不得用于任何商业或非法用途。</p>
+      <p><b>4. 责任限制。</b>使用者因使用本应用所产生的任何直接或间接后果，均由使用者自行承担；开发者不承担因内容、接口或使用行为引发的任何责任。</p>
+      <p><b>5. 技术验证性质。</b>本项目不构成任何产品或服务承诺，功能可能不稳定或随时变更，请勿依赖其获取重要信息。</p>
+      <p style="color:#ff8a93">继续使用即表示你已阅读、理解并同意上述全部条款。</p>
+    </div>
+    <button class="dbtn" onclick="App.acceptDisclaimer()">我已阅读并同意</button>
+    <button class="dlink" id="disclaimerExit" onclick="App.declineDisclaimer()">不同意并退出</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

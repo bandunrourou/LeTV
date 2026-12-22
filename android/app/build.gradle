@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.letv.webview'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.letv.webview"
+        minSdk 21
+        targetSdk 34
+        versionCode 38
+        versionName "4.0"
+    }
+
+    signingConfigs {
+        debug {
+            // 默认 debug 签名：老用户覆盖安装不丢收藏/设置，作为日常交付版本
+        }
+        release {
+            // 正式签名：3.10+ 分发均使用此证书，覆盖安装保留本地数据；
+            // 从 3.9 及更早的 debug 签名版本升级需先卸载
+            storeFile file("../letv-release.jks")
+            storePassword "letv2026"
+            keyAlias "letv"
+            keyPassword "letv2026"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // 只用系统 WebView，无第三方依赖，APK 体积小
+}

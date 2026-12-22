@@ -1,0 +1,20 @@
+# Gradle / 构建产物
+.gradle/
+build/
+*.iml
+.idea/
+local.properties
+
+# 历史交付物与回滚备份（保留在磁盘，不纳入版本控制）
+*.apk
+_backup*/
+_archive/
+
+# 签名密钥（含密码，切勿提交）
+*.jks
+*.keystore
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

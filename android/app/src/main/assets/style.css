@@ -1,0 +1,221 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; padding:0; background:#0d0d12; color:#e8e8ef; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { padding-bottom: 60px; }
+
+#topbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  height:52px; padding:0 14px; background:#15151d; border-bottom:1px solid #262633; }
+#topbar .brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:700; cursor:pointer; }
+#topbar .logo { color:#ff4757; font-size:20px; }
+.icon-btn { background:none; border:none; color:#c9c9d6; font-size:22px; cursor:pointer; padding:6px 10px; }
+
+.page { display:none; padding:12px 14px; }
+.page.active { display:block; }
+
+#tabbar { position:fixed; bottom:0; left:0; right:0; height:56px; z-index:50; display:flex;
+  background:#15151d; border-top:1px solid #262633; }
+#tabbar .tab { flex:1; background:none; border:none; color:#8a8a99; font-size:12px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+#tabbar .tab span { font-size:20px; }
+#tabbar .tab.active { color:#ff4757; }
+
+.search-bar { display:flex; gap:8px; margin-bottom:10px; }
+.search-bar input { flex:1; background:#1c1c26; border:1px solid #2d2d3a; color:#e8e8ef; border-radius:8px;
+  padding:11px 13px; font-size:15px; outline:none; }
+.search-bar input:focus { border-color:#ff4757; }
+.search-bar button { background:#ff4757; color:#fff; border:none; border-radius:8px; padding:0 20px; font-size:15px; cursor:pointer; }
+.search-bar.compact input { padding:9px 12px; font-size:14px; }
+
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+/* 首页不再显示点播源切换 chip（源默认全部启用，搜索照常用全部源） */
+#sourceChips { display:none; }
+.chip { background:#1c1c26; border:1px solid #2d2d3a; border-radius:16px; padding:6px 13px; font-size:13px; cursor:pointer; color:#a8a8b8; }
+.chip.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+
+/* 电脑版同款影视榜单推荐 */
+.hot-recommend { margin:4px 0 18px; }
+.hot-head { font-size:15px; font-weight:600; color:#e8e8ef; margin-bottom:10px;
+  border-left:3px solid #ff4757; padding-left:9px; }
+.hot-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.hot-tab { background:#1c1c26; color:#a8a8b8; border:1px solid #2d2d3a; border-radius:16px;
+  padding:6px 12px; font-size:12px; cursor:pointer; }
+.hot-tab.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+
+.hint { color:#7a7a8a; font-size:14px; text-align:center; padding:30px 10px; }
+
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:12px; }
+.card { cursor:pointer; }
+.card .poster { width:100%; aspect-ratio:2/3; background:#1c1c26; border-radius:8px; overflow:hidden; position:relative; }
+.card .poster img { width:100%; height:100%; object-fit:cover; display:block; }
+.card .poster .ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#4a4a5a; font-size:30px; }
+.card .title { font-size:12px; margin-top:6px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.card .meta { font-size:11px; color:#82828f; margin-top:2px; }
+.load-more { text-align:center; margin:20px 0; }
+.load-more button { background:#262633; color:#e8e8ef; border:none; border-radius:8px; padding:10px 30px; cursor:pointer; }
+
+.back-btn { background:none; border:none; color:#ff4757; font-size:15px; padding:6px 0 12px; cursor:pointer; }
+.detail-head h2 { font-size:20px; margin:0 0 8px; }
+.detail-head .desc { font-size:13px; color:#9a9aa8; line-height:1.5; margin-bottom:12px; }
+.detail-head .tags { font-size:12px; color:#6a9; margin-bottom:12px; }
+
+.player-wrap, .live-player-wrap { position:relative; background:#000; border-radius:10px; overflow:hidden; margin-bottom:14px; }
+.player-wrap video, .live-player-wrap video { width:100%; aspect-ratio:16/9; display:block; background:#000; }
+.player-hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#5a5a6a; font-size:14px; pointer-events:none; }
+
+.episode-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.episode-tabs button { background:#1c1c26; border:1px solid #2d2d3a; color:#a8a8b8; border-radius:6px;
+  padding:6px 12px; font-size:13px; cursor:pointer; }
+.episode-tabs button.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+.episode-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px; }
+.episode-list button { background:#1c1c26; border:1px solid #2d2d3a; color:#c9c9d6; border-radius:6px;
+  padding:9px 0; font-size:13px; cursor:pointer; }
+.episode-list button.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+
+/* 推荐 / 测速排序 固定同一行：推荐占满剩余宽度以完整显示源名称，测速排序按内容收窄 */
+.live-toolbar { display:flex; flex-wrap:nowrap; gap:6px; margin-bottom:10px; }
+.live-toolbar select { flex:1 1 auto; width:auto; min-width:0; background:#1c1c26; border:1px solid #2d2d3a;
+  color:#e8e8ef; border-radius:8px; padding:10px 8px; font-size:14px; }
+.live-toolbar .small-btn { flex:0 0 auto; white-space:nowrap; font-size:13px; padding:0 12px;
+  background:#262633; color:#e8e8ef; border:none; border-radius:8px; cursor:pointer; }
+.speed-legend { display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px;
+  margin:-2px 0 10px; font-size:11px; color:#9a9aac; }
+.speed-legend .legend-title { color:#c9c9d6; font-weight:600; }
+.speed-legend .legend-item { display:inline-flex; align-items:center; gap:4px; }
+.legend-dot { display:inline-block; width:9px; height:9px; border-radius:50%; flex:none; }
+.legend-dot.fast { background:#2ecc71; box-shadow:0 0 5px rgba(46,204,113,.45); }
+.legend-dot.slow { background:#f1c40f; box-shadow:0 0 5px rgba(241,196,15,.45); }
+.legend-dot.very-slow { background:#e74c3c; box-shadow:0 0 5px rgba(231,76,60,.45); }
+.live-layout { display:flex; flex-direction:column; gap:12px; }
+.live-layout .live-player-wrap { margin-bottom:0; } /* 播放器在上方，间距统一交给 live-layout */
+.channel-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px;
+  max-height:38vh; overflow-y:auto; }
+.channel-list button { position:relative; background:#1c1c26; border:1px solid #2d2d3a; color:#c9c9d6; border-radius:6px;
+  padding:10px 18px 10px 6px; font-size:12px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.channel-list button.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+/* 测速颜色标记：绿=快、黄=慢、红=极慢；不可用频道不加标记 */
+.channel-list button .speed-dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+  margin-right:5px; vertical-align:middle; }
+.channel-list button.speed-fast .speed-dot { background:#2ecc71; box-shadow:0 0 5px rgba(46,204,113,.5); }
+.channel-list button.speed-slow .speed-dot { background:#f1c40f; box-shadow:0 0 5px rgba(241,196,15,.5); }
+.channel-list button.speed-very-slow .speed-dot { background:#e74c3c; box-shadow:0 0 5px rgba(231,76,60,.5); }
+.channel-list button:not(.active).speed-fast { border-left:3px solid #2ecc71; padding-left:3px; }
+.channel-list button:not(.active).speed-slow { border-left:3px solid #f1c40f; padding-left:3px; }
+.channel-list button:not(.active).speed-very-slow { border-left:3px solid #e74c3c; padding-left:3px; }
+/* 分段渲染的“加载更多”跨整行，避免被频道网格的 96px 格子截断 */
+.channel-list button.live-more { grid-column:1/-1; background:#262633; border-color:#ff4757;
+  color:#ff9aa5; padding:10px; font-size:13px; text-align:center; }
+
+.sec-title { font-size:15px; margin:20px 0 10px; color:#ff4757; border-left:3px solid #ff4757; padding-left:9px; }
+/* 播放偏好：播放优先 / 画质优先 / 自适应 */
+.play-mode-list { display:flex; flex-direction:column; gap:8px; }
+.play-mode-item { display:flex; align-items:center; gap:11px; background:#1c1c26; border:1px solid #2d2d3a;
+  border-radius:8px; padding:11px 12px; cursor:pointer; }
+.play-mode-item.active { border-color:#ff4757; background:#2a1c24; }
+.play-mode-item .pm-radio { flex:none; width:17px; height:17px; border-radius:50%; border:2px solid #5a5a6a; }
+.play-mode-item.active .pm-radio { border-color:#ff4757; background:#ff4757; box-shadow:inset 0 0 0 3px #1c1c26; }
+.play-mode-item .pm-info { flex:1; min-width:0; }
+.play-mode-item .pm-name { font-size:14px; color:#e8e8ef; }
+.play-mode-item.active .pm-name { color:#ff6b7a; }
+.play-mode-item .pm-desc { font-size:11px; color:#7a7a8a; margin-top:3px; line-height:1.4; }
+.net-status { font-size:11px; color:#8a8a99; margin-top:8px; padding-left:2px; line-height:1.4; }
+.source-list { display:flex; flex-direction:column; gap:8px; }
+.source-item { display:flex; align-items:center; justify-content:space-between; background:#1c1c26;
+  border:1px solid #2d2d3a; border-radius:8px; padding:10px 12px; font-size:13px; }
+.source-item .info { flex:1; overflow:hidden; }
+.source-item .name { font-weight:600; }
+.source-item .url { font-size:11px; color:#7a7a8a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.source-item .del { background:none; border:none; color:#ff4757; font-size:18px; cursor:pointer; padding:0 6px; }
+.add-row { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.add-row input { flex:1; min-width:120px; background:#1c1c26; border:1px solid #2d2d3a; color:#e8e8ef;
+  border-radius:8px; padding:9px 11px; font-size:13px; }
+.add-row button { background:#ff4757; color:#fff; border:none; border-radius:8px; padding:0 18px; cursor:pointer; }
+.about p { font-size:13px; color:#9a9aa8; line-height:1.6; margin:4px 0; }
+.about .tiny { font-size:11px; color:#6a6a7a; }
+
+.toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:#2b2b3a; color:#fff; padding:11px 20px; border-radius:8px; font-size:14px; z-index:100;
+  opacity:0; pointer-events:none; transition:all .25s; max-width:85%; text-align:center; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* 免责声明弹窗 */
+.disclaimer-mask { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.82);
+  display:none; align-items:center; justify-content:center; padding:20px; }
+.disclaimer-mask.show { display:flex; }
+.disclaimer-box { width:100%; max-width:420px; max-height:85vh; overflow-y:auto;
+  background:#1a1a24; border:1px solid #333341; border-radius:14px; padding:22px 20px 18px; }
+.disclaimer-box h3 { margin:0 0 14px; font-size:18px; color:#ff4757; text-align:center; }
+.disclaimer-box .dbody { font-size:13px; color:#b8b8c6; line-height:1.75; }
+.disclaimer-box .dbody p { margin:0 0 10px; }
+.disclaimer-box .dbody b { color:#e8e8ef; }
+.disclaimer-box .dtag { display:inline-block; background:#2b2b3a; color:#ff8a93; border-radius:5px;
+  padding:2px 8px; font-size:11px; margin-bottom:12px; }
+.disclaimer-box .dbtn { width:100%; margin-top:8px; background:#ff4757; color:#fff; border:none;
+  border-radius:9px; padding:12px; font-size:15px; cursor:pointer; }
+.disclaimer-box .dlink { display:block; width:100%; margin-top:6px; background:none; border:none;
+  color:#8a8a99; font-size:12px; cursor:pointer; padding:8px; }
+
+/* ---------- 收藏 ---------- */
+.fav-star { position:absolute; top:3px; right:4px; z-index:2; font-size:14px; line-height:1;
+  color:#8a8a99; cursor:pointer; padding:2px; }
+.fav-star.on { color:#ffd34d; }
+.card .poster { position:relative; }
+.card .poster .fav-star { top:5px; right:5px; background:rgba(0,0,0,.45); border-radius:50%; }
+.fav-remove { position:absolute; top:5px; left:5px; z-index:3; width:22px; height:22px; line-height:20px;
+  text-align:center; background:rgba(0,0,0,.55); color:#fff; border-radius:50%; font-size:16px; cursor:pointer; }
+/* 播放界面右上角收藏星标：空心=未收藏，实心=已收藏 */
+.player-fav-star { position:absolute; top:8px; right:8px; z-index:5; width:30px; height:30px;
+  padding:0; line-height:28px; text-align:center; border:none; border-radius:50%;
+  background:rgba(0,0,0,.38); color:#fff; font-size:20px; cursor:pointer; }
+.player-fav-star.on { color:#ffd34d; }
+
+.fav-tabs { display:flex; gap:8px; margin-bottom:12px; }
+.fav-tab { flex:1; background:#1c1c26; border:1px solid #2d2d3a; color:#a8a8b8; border-radius:8px;
+  padding:10px; font-size:14px; cursor:pointer; }
+.fav-tab.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+.fav-folders { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.fav-folder { background:#1c1c26; border:1px solid #2d2d3a; border-radius:16px; padding:7px 12px;
+  font-size:13px; color:#a8a8b8; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.fav-folder.active { background:#ff4757; color:#fff; border-color:#ff4757; }
+.fav-folder.add { border-style:dashed; color:#ff8a93; }
+.fav-folder-del { font-size:15px; line-height:1; opacity:.7; }
+.fav-list { display:flex; flex-direction:column; gap:8px; }
+.fav-live-row { display:flex; align-items:center; justify-content:space-between; background:#1c1c26;
+  border:1px solid #2d2d3a; border-radius:8px; padding:11px 12px; font-size:13px; cursor:pointer; }
+.fav-live-row .info { flex:1; overflow:hidden; }
+.fav-live-row .name { font-weight:600; }
+.fav-live-row .url { font-size:11px; color:#7a7a8a; margin-top:3px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.fav-live-row .del { background:none; border:none; color:#ff4757; font-size:18px; cursor:pointer; padding:0 6px; }
+
+/* 播放历史 */
+.history-toolbar { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+.history-toolbar .fav-tabs { flex:1; min-width:0; margin-bottom:0; }
+.history-toolbar .fav-tab { padding:10px 4px; font-size:13px; }
+.history-clear { background:#1c1c26; border:1px solid #2d2d3a; color:#ff8a93; border-radius:8px;
+  padding:10px; font-size:12px; cursor:pointer; white-space:nowrap; }
+.history-row { display:flex; align-items:center; gap:10px; background:#1c1c26; border:1px solid #2d2d3a;
+  border-radius:8px; padding:10px 12px; font-size:13px; cursor:pointer; }
+.history-row .hicon { width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center;
+  border-radius:7px; background:#2a2a38; color:#ff4757; font-size:15px; }
+.history-row .info { flex:1; min-width:0; overflow:hidden; }
+.history-row .name { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.history-row .url { font-size:11px; color:#7a7a8a; margin-top:3px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.history-row .del { background:none; border:none; color:#ff4757; font-size:18px; cursor:pointer; padding:0 4px; }
+
+.fav-mask { position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.75);
+  display:none; align-items:center; justify-content:center; padding:20px; }
+.fav-mask.show { display:flex; }
+.fav-dialog { width:100%; max-width:360px; max-height:75vh; overflow-y:auto; background:#1a1a24;
+  border:1px solid #333341; border-radius:14px; padding:18px 16px 14px; }
+.fav-dialog h3 { margin:0 0 14px; font-size:17px; color:#ff4757; text-align:center; }
+.fav-option { background:#24242f; border:1px solid #333341; border-radius:8px; padding:12px 14px;
+  font-size:14px; cursor:pointer; margin-bottom:8px; }
+.fav-option:active { background:#333341; }
+.fav-option.danger { color:#ff8a93; }
+.fav-new { display:flex; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid #333341; }
+.fav-new input { flex:1; min-width:0; background:#1c1c26; border:1px solid #2d2d3a; color:#e8e8ef;
+  border-radius:8px; padding:9px 11px; font-size:13px; outline:none; }
+.fav-new button { background:#ff4757; color:#fff; border:none; border-radius:8px; padding:0 14px; cursor:pointer; }
+.fav-dialog-close { width:100%; margin-top:10px; background:none; border:none; color:#8a8a99;
+  font-size:13px; cursor:pointer; padding:8px; }
