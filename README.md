@@ -1,25 +1,45 @@
-# LeTV 3.16 Android 独立版（发行审核通过）
+# LeTV 3.18 Android 独立版（发行审核确认版）
 
-`LeTV3.16.apk` 是可直接安装在手机或平板上的独立应用：所有页面、脚本、播放器、直播数据都已打包进 APK，**不需要电脑、不需要 Node、不需要服务端**，也不依赖外部 CDN 加载 hls.js。
+`LeTV3.18.apk` 是可直接安装在手机或平板上的独立应用：所有页面、脚本、播放器、直播数据都已打包进 APK，**不需要电脑、不需要 Node、不需要服务端**，也不依赖外部 CDN 加载 hls.js。
 
-3.16 是以发行标准重新审核后的版本：修复了弹性发现池与组播锁的并发配对问题，并纠正了 README 中与实际产物不符的签名说明。**功能与性能均未削减**，3.15 的投屏弹性池、3.14 的 P3 清理、3.13 的审核加固、3.12 的旋转自动全屏与锁定按钮、3.11 的直播加载优化全部保留。
+3.18 是对完整项目做发行级审核后生成的确认版：审核未发现 P0–P3 问题，功能与性能均已核验，**代码逻辑与 3.17 完全一致**，仅递增版本号以标识发行状态。3.17 的播放历史（五项导航、直播/点播起播即记录、点击跳转）、3.16 的发行审核加固、3.15 的投屏弹性池、3.14 的 P3 清理、3.13 的审核加固、3.12 的旋转自动全屏与锁定按钮、3.11 的直播加载优化全部保留。
 
 ## 版本信息
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | `LeTV3.16.apk`（约 288 KB） |
-| 文件名 | `LeTV3.16.apk` |
+| 安装包 | `LeTV3.18.apk`（约 290 KB） |
+| 文件名 | `LeTV3.18.apk` |
 | 包名 | `com.letv.webview` |
 | 应用名 | LeTV |
-| versionCode | 24 |
-| versionName | 3.16 |
+| versionCode | 26 |
+| versionName | 3.18 |
 | 最低 Android 版本 | 5.0（API 21） |
 | 目标 Android 版本 | 34 |
 | 签名 | 正式签名 `CN=LeTV`（与 3.10+ 同证书，覆盖安装保留数据；3.9 及更早需先卸载） |
-| MD5（3.16） | `e60524487b9c5ae83c8bb4ef270d62ec` |
+| MD5（3.18） | `a075f880cdc03bfa771e2488b779c7d3` |
 
-> 旧版 `LeTV3.0.apk` ~ `LeTV3.15.apk` 已归档到项目根目录 `_archive/apks/`（只移动、未删除）；包名相同，3.10+ 之间安装 3.16 会覆盖旧版，收藏、播放偏好、点播源等本地数据会保留。
+> 旧版 `LeTV3.0.apk` ~ `LeTV3.17.apk` 已归档到项目根目录 `_archive/apks/`（只移动、未删除）；包名相同，3.10+ 之间安装 3.18 会覆盖旧版，收藏、播放偏好、点播源、播放历史等本地数据会保留。
+
+## 3.18 发行审核：完整项目审核确认版
+
+对完整项目（原生层、前端、配置、页面、构建与签名、交付物）做发行级审核，**未发现 P0–P3 问题，无需修复代码**。核对结论如下：
+
+- **原生层**：`MainActivity`（1093 行）与 `DlnaCaster`（320 行）的 WebView 配置、Bridge 桥接、`netQuality`、物理方向监听与全屏/锁定、投屏发现与控制弹性池、`onDestroy` 资源释放、并发探测 `synchronized` 序列化均到位；XML 解析禁 DTD/外部实体。
+- **前端**：`app.js`（2454 行）语法检查通过；回调名 `__letv_cb_N` 递增且三条路径均注销、无注入面；历史记录的类型判定（`livePlayer` id 优先）避免直播/点播误判；无 `console` / `alert` / `TODO` / `debugger` 残留；静态引用检查无未定义方法或 DOM ID（`favNewName` 为动态创建 input，非缺陷）。
+- **构建与签名**：正式签名 `CN=LeTV`，SHA-256 `208a81164e6c3476b223f105eb9996f0fa473edd5428aae5bcb6f2a793d4bf62`，`apksigner verify` 通过；无 `debuggable`；权限仅 4 项且均必需（INTERNET / ACCESS_NETWORK_STATE / ACCESS_WIFI_STATE / CHANGE_WIFI_MULTICAST_STATE）。
+- **交付物**：5 个 assets（app.js / index.html / style.css / hls.min.js / live_data.js）与源码逐字节 MD5 一致；hls.js 完全本地化、无外部 CDN 依赖；HTML section 完整配对；无密码 / config.env 残留。
+
+因审核无需改动功能，本版仅递增版本号（3.17 → 3.18，versionCode 25 → 26）以标识发行状态，实际播放体验与 3.17 相同。
+
+## 3.17 新增：播放历史
+
+底部导航扩展为「首页 / 直播 / 收藏 / 历史 / 设置」五项，历史页记录与跳转规则：
+
+- **自动记录**：直播与点播起播即写入本地历史（key `history_v1`），按频道 URL / 影片去重，同一对象只保留最新一次及其所看剧集；最多 80 条，按时间倒序显示。
+- **筛选与管理**：全部 / 影片 / 频道三个分栏；单条可删除，清空需二次点击确认，避免误触。
+- **点击跳转**：影片跳回详情页并恢复到上次那一集（跳过自动线路择优，避免异步探测覆盖恢复结果）；频道若源已被删除会自动补回源、加载频道列表并直接播放。
+- 现有播放、收藏、直播测速与缓存逻辑均未改动。
 
 ## 3.16 发行版审核：两项发行前修复
 
@@ -332,7 +352,7 @@
 
 ## 安装与首次使用
 
-1. 把 `LeTV3.16.apk` 复制到手机，点击安装；如提示"未知来源"，请允许安装。
+1. 把 `LeTV3.18.apk` 复制到手机，点击安装；如提示"未知来源"，请允许安装。
 2. 首次打开会显示免责声明，阅读并同意后才能使用；不同意会直接退出。
 3. 同意状态保存在应用本地设置中，卸载应用才会清除。
 
@@ -419,7 +439,7 @@
 
 ```bat
 C:\Users\saton\gradle-dist\gradle-8.7\bin\gradle.bat -p android assembleRelease -x lintVitalRelease --offline
-copy /Y android\app\build\outputs\apk\release\app-release.apk LeTV3.16.apk
+copy /Y android\app\build\outputs\apk\release\app-release.apk LeTV3.18.apk
 ```
 
 也可用 Gradle Wrapper（换机器时首次需联网下载 Gradle 8.7）：
