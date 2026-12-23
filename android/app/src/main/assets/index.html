@@ -32,7 +32,7 @@
 <!-- ============ 首页/搜索 ============ -->
 <section id="page-home" class="page active">
   <div class="search-bar">
-    <input id="searchInput" type="text" placeholder="搜索电影、剧集..." autocomplete="off">
+    <input id="searchInput" type="text" placeholder="搜索电影、剧集..." autocomplete="off" enterkeyhint="search" onkeydown="if(event.key==='Enter')App.doSearch()">
     <button id="searchBtn" onclick="App.doSearch()">搜索</button>
   </div>
   <div id="sourceChips" class="chips"></div>

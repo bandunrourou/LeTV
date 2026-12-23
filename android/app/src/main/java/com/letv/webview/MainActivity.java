@@ -150,8 +150,12 @@ public class MainActivity extends Activity {
         // Java 网络栈的 TLS 指纹，只能由 WebView 内核用 XHR 访问，因此放开本地页跨域。
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setLoadWithOverviewMode(true);
+        // 页面自带 width=device-width 视口；开启 overview 会在部分机型整体缩放页面，
+        // 导致按钮变小、触摸坐标与可见位置偏移（表现为"点按钮没反应"）。
         s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        // 固定 100% 文字缩放，避免部分 OEM 系统字体大小设置撑乱固定 px 布局。
+        s.setTextZoom(100);
         s.setDatabaseEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

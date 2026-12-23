@@ -1,26 +1,52 @@
-# LeTV 4.0 Android 正式发行版（3.29 稳定基线）
+# LeTV 4.1 Android 正式发行版（搜索按钮点击热区修复）
 
-`LeTV4.0.apk` 是可直接安装在手机或平板上的独立应用：所有页面、脚本、播放器、直播数据都已打包进 APK，**不需要电脑、不需要 Node、不需要服务端**，也不依赖外部 CDN 加载 hls.js。
+`LeTV4.1.apk` 是可直接安装在手机或平板上的独立应用：所有页面、脚本、播放器、直播数据都已打包进 APK，**不需要电脑、不需要 Node、不需要服务端**，也不依赖外部 CDN 加载 hls.js。
 
-4.0 以 3.29 为稳定基线，仅升级版本号，功能代码、前端资源与签名证书均未改动。3.29 修复了**搜索结果中一直没有红牛资源**的问题。根因不在 App 的源配置或解析逻辑，而在网络层：红牛 API 托管在 Cloudflare 上，会直接 RST（Connection reset）Java `HttpURLConnection` 的 TLS 客户端指纹，而 curl/浏览器内核访问完全正常——所以豪华、360 有结果、唯独红牛永远返回失败。现改为按域名分流：红牛由 WebView 内核（Chromium，与浏览器同指纹）用 XHR 请求，其余源仍走更省流量的原生桥接。3.28 的全量索引与内置快照并存、3.27 的屏幕镜像改进、3.26 的本地转发代理、3.25 的自动全屏手势修复、3.24 的实时姿态判定、3.23 的持续姿态监测、3.22 的自动选线粘滞标记、3.21 的 pending 自动全屏方案、3.20 的磁滞判定与常驻对账、3.19/3.18/3.17（播放历史）/3.16/3.15/3.14/3.13/3.12/3.11 的全部功能与性能均保留。
+4.1 修复了**部分安卓手机首页「搜索」按钮太小、点击无反应**的问题：为 flex 行内的按钮补齐显式高度与最小点击热区，并关闭会造成页面缩放/触摸坐标偏移的 WebView overview 模式。4.0 以 3.29 为稳定基线仅升版本号；3.29 修复了**搜索结果中一直没有红牛资源**的问题。根因不在 App 的源配置或解析逻辑，而在网络层：红牛 API 托管在 Cloudflare 上，会直接 RST（Connection reset）Java `HttpURLConnection` 的 TLS 客户端指纹，而 curl/浏览器内核访问完全正常——所以豪华、360 有结果、唯独红牛永远返回失败。现改为按域名分流：红牛由 WebView 内核（Chromium，与浏览器同指纹）用 XHR 请求，其余源仍走更省流量的原生桥接。3.28 的全量索引与内置快照并存、3.27 的屏幕镜像改进、3.26 的本地转发代理、3.25 的自动全屏手势修复、3.24 的实时姿态判定、3.23 的持续姿态监测、3.22 的自动选线粘滞标记、3.21 的 pending 自动全屏方案、3.20 的磁滞判定与常驻对账、3.19/3.18/3.17（播放历史）/3.16/3.15/3.14/3.13/3.12/3.11 的全部功能与性能均保留。
 
 ## 版本信息
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | `LeTV4.0.apk`（约 303 KB） |
-| 文件名 | `LeTV4.0.apk` |
+| 安装包 | `LeTV4.1.apk`（约 304 KB） |
+| 文件名 | `LeTV4.1.apk` |
 | 包名 | `com.letv.webview` |
 | 应用名 | LeTV |
-| versionCode | 38 |
-| versionName | 4.0 |
+| versionCode | 39 |
+| versionName | 4.1 |
 | 最低 Android 版本 | 5.0（API 21） |
 | 目标 Android 版本 | 34 |
 | 签名 | 正式签名 `CN=LeTV`（与 3.10+ 同证书，覆盖安装保留数据；3.9 及更早需先卸载） |
+| MD5（4.1） | `1a1278002b309bc814256f2be3a00759` |
 | MD5（4.0） | `14972576eaec0af3cb168383bc17fe68` |
 | MD5（3.29 基线） | `7a8f470a544fc4cb47c39f14b5dd4264` |
 
-> 旧版 `LeTV3.0.apk` ~ `LeTV3.29.apk` 已归档到项目根目录 `_archive/apks/`（只移动、未删除）；包名相同，3.10+ 之间互相覆盖安装会保留收藏、播放偏好、点播源、播放历史等本地数据。
+> 旧版 `LeTV3.0.apk` ~ `LeTV4.0.apk` 已归档到项目根目录 `_archive/apks/`（只移动、未删除）；包名相同，3.10+ 之间互相覆盖安装会保留收藏、播放偏好、点播源、播放历史等本地数据。
+
+## 4.1 修复：首页搜索按钮过小、点击无反应
+
+### 根因
+
+- **按钮高度塌缩**：搜索栏是 flex 行，输入框 `.search-bar input` 有 `padding:11px 13px` 撑出约 46px 高，而按钮 `.search-bar button` 只写了 `padding:0 20px`，没有显式 `height` / `min-height`。部分安卓 WebView（尤其旧版 Chromium 内核）不会把 flex 行内的 `<button>` 拉伸到与 `<input>` 等高，按钮只剩一行文字高度（约 18～20px），点击热区极小，手指容易点空，表现为「按钮小、点了没反应」。
+- **页面 overview 缩放**：`MainActivity` 同时开启了 `setUseWideViewPort(true)` 与 `setLoadWithOverviewMode(true)`。页面本身已声明 `width=device-width` 视口，在部分机型上 overview 模式仍可能整体缩放页面，进一步缩小按钮并造成可见位置与触摸坐标偏差。
+- 同类「`padding:0 …` 无显式高度」的按钮也存在于直播工具栏、添加点播源、新建收藏夹等位置。
+
+### 修复
+
+- `style.css`：全局 `button` 去除原生外观并加 `touch-action:manipulation`；搜索栏显式 `align-items:stretch`，输入框与搜索按钮统一 `min-height:46px`，按钮显式 `height:46px`、`min-width:76px`、`padding:0 22px`、16px 加粗居中，并给 `:active` 反馈；输入框补 `min-width:0` 防止 flex 溢出。直播工具栏、添加源、新建收藏夹按钮补 `min-height:40px` 与居中布局。
+- `index.html`：搜索框补 `enterkeyhint="search"`，并支持回车 / 输入法搜索键直接触发 `App.doSearch()`。
+- `MainActivity.java`：保留 `setUseWideViewPort(true)`，改为 `setLoadWithOverviewMode(false)`，并 `setTextZoom(100)` 固定 100% 文字缩放，避免部分 OEM 系统字体大小设置撑乱固定 px 布局。
+
+### 校验
+
+- 17 项 UI 修复断言 + 24 项原有逻辑断言全部通过，JS 语法检查通过。
+- 与 4.0 的 APK 内部逐条目对比：仅 `AndroidManifest.xml`、`classes.dex`、`assets/style.css`、`assets/index.html` 与 3 个 `META-INF/` 签名文件变化，其余条目完全一致。
+- v1 + v2 正式签名（证书 `CN=LeTV` 指纹与历史一致）、`zipalign`、5 个 assets 与源码逐字节一致、权限 4 项、非 debuggable 均通过。
+- MD5：`1a1278002b309bc814256f2be3a00759`。
+
+### 升级
+
+- 从 4.0 或 3.10～3.29 覆盖安装 4.1，收藏、播放偏好、点播源、播放历史均保留；建议在反馈机型上重点确认搜索按钮尺寸与点击响应。
 
 ## 4.0 正式发行说明
 
@@ -578,7 +604,7 @@
 
 ## 安装与首次使用
 
-1. 把 `LeTV4.0.apk` 复制到手机，点击安装；如提示"未知来源"，请允许安装。
+1. 把 `LeTV4.1.apk` 复制到手机，点击安装；如提示"未知来源"，请允许安装。
 2. 首次打开会显示免责声明，阅读并同意后才能使用；不同意会直接退出。
 3. 同意状态保存在应用本地设置中，卸载应用才会清除。
 
@@ -665,7 +691,7 @@
 
 ```bat
 C:\Users\saton\gradle-dist\gradle-8.7\bin\gradle.bat -p android assembleRelease -x lintVitalRelease --offline
-copy /Y android\app\build\outputs\apk\release\app-release.apk LeTV4.0.apk
+copy /Y android\app\build\outputs\apk\release\app-release.apk LeTV4.1.apk
 ```
 
 也可用 Gradle Wrapper（换机器时首次需联网下载 Gradle 8.7）：
