@@ -1080,12 +1080,10 @@ var App = {
       self._currentEpIdx = 0;
       var list = document.getElementById("episodeList");
       if (list && list.children.length) list.children[0].classList.add("active");
-      var tabs = document.querySelectorAll("#episodeTabs button");
-      if (tabs && tabs[idx] && note) tabs[idx].textContent = line.from + " ⚡" + note;
       self.playVideo(ep.url, document.getElementById("player"), "playerHint");
       var br = bridge();
       if (br && typeof br.toast === "function") {
-        br.toast("已自动选择：" + line.from + (note ? "（" + note + "）" : ""));
+        br.toast("已自动选择：" + line.from);
       }
     }
 
@@ -1131,9 +1129,6 @@ var App = {
         start(b.idx, b.ms + "ms");
       } else if (chosen < 0) {
         start(b.idx, b.ms + "ms");
-      } else {
-        var tabs = document.querySelectorAll("#episodeTabs button");
-        if (tabs && tabs[b.idx]) tabs[b.idx].textContent = self.playLines[b.idx].from + " ⚡" + b.ms + "ms";
       }
     }, probeTimeout, 400);   // 深探测读 64KB 需要时间；首条可达后只多等 400ms 收集更快线路
   },
@@ -1413,6 +1408,11 @@ var App = {
 
   playVideo: function (url, video, hintId) {
     if (!url) return;
+    // 兜底：任何直播起播入口都确保频道名与当前频道简介同步
+    if (video && video.id === "livePlayer" && this.currentLive &&
+        (this.currentLive.u || this.currentLive.url) === url) {
+      this.updateLiveChannelName();
+    }
     this.recordHistory(url, video);   // 起播即记录，直播/点播都覆盖
     var self = this;
     this.currentPlayUrl = url;
@@ -1551,8 +1551,6 @@ var App = {
               self._currentEpIdx = epIdx;
               var epBox = document.getElementById("episodeList");
               if (epBox && epBox.children[epIdx]) epBox.children[epIdx].classList.add("active");
-              var tabs = document.querySelectorAll("#episodeTabs button");
-              if (tabs && tabs[alt]) tabs[alt].textContent = altLine.from + " ⚡自动切换";
               var br0 = bridge();
               if (br0 && typeof br0.toast === "function") {
                 br0.toast("线路不稳，已自动切换：" + altLine.from);
@@ -1833,10 +1831,23 @@ var App = {
   updateLiveChannelName: function () {
     var el = document.getElementById("liveChannelName");
     if (!el) return;
+    var desc = document.getElementById("liveChannelDesc");
     var ch = this.currentLive;
     var name = ch ? (ch.t || ch.title || "频道") : "选择频道开始播放";
     el.textContent = name;
     el.title = name;
+    if (!desc) return;
+    if (!ch) {
+      desc.textContent = "选择频道开始播放，当前频道的分类、来源与线路状态会显示在这里。";
+      return;
+    }
+    var group = ch.g || ch.group || "未分类";
+    var src = ch._srcName || "直播源";
+    var level = speedLevel(ch);
+    var status = level ? ("，当前线路测速：" + speedLevelText(level)) : "";
+    desc.textContent = "「" + name + "」分类：" + group + "，来源：" + src + status +
+      "。看电视时请保持合适距离，注意室内光线柔和，避免在黑暗中观看。每次连续观看不超过40分钟，建议起身远眺或闭目休息5—10分钟，让眼睛得到放松。爱护视力，从每一次观看做起，祝您观影愉快！";
+    desc.title = desc.textContent;
   },
 
   renderChannels: function () {
@@ -1892,6 +1903,7 @@ var App = {
         box.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
         b.classList.add("active");
         self.currentLive = ch;
+        self.updateLiveChannelName();
         // 立即给反馈，不让用户觉得"点了没反应"
         var hint = document.getElementById("livePlayerHint");
         if (hint) { hint.textContent = "连接中..."; hint.style.display = "flex"; }
@@ -2664,11 +2676,25 @@ App.tvInit = function () {
     self.tvKey(act);
   }, false);
   this.tvFocusDefaultSoon(120);
+  // 触摸 / 鼠标操作时隐藏遥控器焦点红框，避免个别频道残留红框
+  if (!this._tvPointerBound && typeof document.addEventListener === "function") {
+    this._tvPointerBound = true;
+    var clearTvRing = function () {
+      var r = document.documentElement;
+      if (r && r.classList) r.classList.remove("tv-ring");
+    };
+    document.addEventListener("touchstart", clearTvRing, true);
+    document.addEventListener("mousedown", clearTvRing, true);
+  }
 };
 
 // 遥控器按键统一入口：方向 → 移动焦点；确定 → 点击；媒体键 → 播放控制
 App.tvKey = function (action) {
   if (!this.tvActive || !action) return;
+  if (action === "ok" || action === "left" || action === "right" || action === "up" || action === "down") {
+    var rootEl = document.documentElement;
+    if (rootEl && rootEl.classList) rootEl.classList.add("tv-ring");
+  }
   var br = bridge();
   var fs = false;
   try { fs = !!(br && typeof br.isFullscreen === "function" && br.isFullscreen()); } catch (e) {}
@@ -2858,11 +2884,42 @@ App.tvSetFocus = function (el, silent) {
     try { document.activeElement.blur(); } catch (e) {}
   }
   if (!silent && !this.tvIn(el, "tabbar")) {
-    var r = el.getBoundingClientRect();
-    if (r.top < 62 || r.bottom > window.innerHeight - 6 || r.left < 4 || r.right > window.innerWidth - 4) {
-      try { el.scrollIntoView({ block: "center", inline: "nearest" }); }
-      catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+    this.tvScrollVisible(el);
+  }
+};
+
+// 将焦点元素在其可滚动祖先（如单行分集横向滚动容器）与视口内滚动到完全可见
+App.tvScrollVisible = function (el) {
+  if (!el || !el.getBoundingClientRect) return;
+  var r = el.getBoundingClientRect();
+  var p = el.parentNode;
+  var pad = 8;
+  while (p && p !== document.body && p !== document.documentElement) {
+    var st = window.getComputedStyle ? window.getComputedStyle(p) : null;
+    var ox = st ? (st.overflowX || "") : "";
+    var oy = st ? (st.overflowY || "") : "";
+    if (/auto|scroll/.test(ox) || /auto|scroll/.test(oy)) {
+      var pr = p.getBoundingClientRect();
+      var dx = 0, dy = 0;
+      if (/auto|scroll/.test(ox) && p.scrollWidth > p.clientWidth + 1) {
+        if (r.left < pr.left) dx = r.left - pr.left;
+        else if (r.right > pr.right - pad) dx = r.right - pr.right + pad;
+      }
+      if (/auto|scroll/.test(oy) && p.scrollHeight > p.clientHeight + 1) {
+        if (r.top < pr.top) dy = r.top - pr.top;
+        else if (r.bottom > pr.bottom - pad) dy = r.bottom - pr.bottom + pad;
+      }
+      if (dx || dy) {
+        if (dx) p.scrollLeft = Math.max(0, Math.min(p.scrollWidth - p.clientWidth, p.scrollLeft + dx));
+        if (dy) p.scrollTop = Math.max(0, Math.min(p.scrollHeight - p.clientHeight, p.scrollTop + dy));
+        r = el.getBoundingClientRect();
+      }
     }
+    p = p.parentNode;
+  }
+  if (r.top < 62 || r.bottom > window.innerHeight - 6 || r.left < 4 || r.right > window.innerWidth - 4) {
+    try { el.scrollIntoView({ block: "center", inline: "nearest" }); }
+    catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
   }
 };
 
@@ -2870,6 +2927,19 @@ App.tvSetFocus = function (el, silent) {
 App.tvMove = function (dir) {
   var cur = this.tvFocusEl;
   if (!cur) { this.tvFocusFirst(); return; }
+  // 单列纵向分集内上下键按序移动，由 tvScrollVisible 自动滚动到可见位置
+  var epBox = document.getElementById("episodeList");
+  if (epBox && (dir === "up" || dir === "down") &&
+      cur.parentNode === epBox && epBox.contains(cur)) {
+    var eps = epBox.querySelectorAll("button");
+    var idx = -1;
+    for (var k = 0; k < eps.length; k++) { if (eps[k] === cur) { idx = k; break; } }
+    var epNext = idx >= 0 ? eps[idx + (dir === "down" ? 1 : -1)] : null;
+    if (epNext && epNext.getBoundingClientRect && epNext.getBoundingClientRect().width >= 2) {
+      this.tvSetFocus(epNext);
+    }
+    return;
+  }
   var cr = cur.getBoundingClientRect();
   var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
   var items = this.tvFocusables();

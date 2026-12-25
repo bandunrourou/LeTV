@@ -27,9 +27,10 @@
   <button class="tab" data-tab="fav" onclick="App.go('fav')"><span>☆</span>收藏</button>
   <button class="tab" data-tab="history" onclick="App.go('history')"><span>◷</span>历史</button>
   <button class="tab" data-tab="settings" onclick="App.go('settings')"><span>⚙</span>设置</button>
-  <!-- 大屏版：LeTV 文字与 logo 移到左侧栏最右下角，释放顶部栏一行空间 -->
+  <!-- 大屏版：▶ logo 在上、LeTV 文字在下，占满左侧栏宽度并贴底 -->
   <div class="rail-brand" onclick="App.go('home')" title="LeTV">
-    <span class="logo">▶</span><span>LeTV</span>
+    <span class="logo">▶</span>
+    <span class="brand-name">LeTV</span>
   </div>
 </nav>
 
@@ -72,6 +73,7 @@
   <div id="liveSearch" class="search-bar compact">
     <input id="liveFilter" type="text" placeholder="筛选频道..." oninput="App.onLiveFilter()">
   </div>
+  <div id="liveChannelDesc" class="live-channel-desc">选择频道开始播放，当前频道的分类、来源与线路状态会显示在这里。</div>
   <div id="speedLegend" class="speed-legend" aria-label="测速标记说明">
     <span class="legend-title">速度标记</span>
     <span class="legend-item"><i class="legend-dot fast"></i>快</span>

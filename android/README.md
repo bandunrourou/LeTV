@@ -11,27 +11,9 @@
 [![Television](https://img.shields.io/badge/LeTV%20for%20television-V4.3-e677d7?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk)
 [![Purpose](https://img.shields.io/badge/用途-学习研究-868e96?style=flat-square)](#免责声明)
 
-[下载 LeTV for tablet V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk) · [下载 LeTV for television V4.3](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
+[下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [下载 LeTV for tablet V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk) · [下载 LeTV for television V4.3](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
 
 </div>
-
----
-
-## 目录
-
-- [简介](#简介)
-- [下载与安装](#下载与安装)
-- [核心特性](#核心特性)
-- [功能介绍](#功能介绍)
-- [使用指南](#使用指南)
-- [平板版与电视版（横屏）](#平板版与电视版横屏)
-- [技术框架](#技术框架)
-- [源码结构](#源码结构)
-- [构建 APK](#构建-apk)
-- [版本与校验](#版本与校验)
-- [更新日志](#更新日志)
-- [常见问题](#常见问题)
-- [免责声明](#免责声明)
 
 ---
 
@@ -45,52 +27,20 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 版本 / 应用名 | 适用设备 | 说明 |
 | --- | --- | --- |
-| **V4.2 `LeTV for tablet`**（`LeTV4.2-tablet.apk`） | 平板 | 固定横屏、左侧竖向导航、遥控器焦点导航与完整投屏能力；**不内置解码器**，仅依赖系统 WebView（hls.js），安装包约 332 KB |
+| **V4.1 `LeTV for phone`**（`LeTV4.1.apk`） | 手机、小尺寸平板 | 竖屏界面、旋转自动全屏、多方式投屏；4.1 修复了部分机型首页「搜索」按钮过小、点击无反应的问题 |
+| **V4.2 `LeTV for tablet`**（`LeTV4.2-tablet.apk`） | 平板 | 固定横屏、左侧竖向导航、遥控器焦点导航与完整投屏能力；**不内置解码器**，仅依赖系统 WebView（hls.js），安装包约 334 KB |
 | **V4.3 `LeTV for television`**（`LeTV4.3-television.apk`） | Android TV / 电视盒子 | 固定横屏、与平板版相同的宽屏布局与遥控器焦点导航；**内置 libVLC 3.7.0 软解模块**兜底电视无法解码的 m3u8 / TS 直播源；**去掉屏幕分享 / 投屏功能与显示**，仅保留 2 项必要权限，安装包约 40.6 MB |
-| **V4.1 手机版 `LeTV`**（`LeTV4.1.apk`） | 手机、小尺寸平板 | 竖屏界面、旋转自动全屏、多方式投屏；4.1 修复了部分机型首页「搜索」按钮过小、点击无反应的问题 |
 
-三个版本共用同一套前端与原生容器，并保留 3.29 红牛源搜索修复、3.28 直播全量索引等既有能力。4.4 阶段完成的横屏布局优化（侧栏品牌位、窄幅详情页与单行分集、直播单列频道与左上角频道名）已并入 4.2 平板版与 4.3 电视版。
+
+三个版本共用同一套前端与原生容器，并保留 3.29 红牛源搜索修复、3.28 直播全量索引等既有能力。4.4 阶段完成的横屏布局优化（侧栏品牌位、窄幅详情页与单列分集、直播单列频道与左上角频道名）已并入 4.2 平板版与 4.3 电视版。
 
 ![LeTV for tablet / LeTV for television 横屏首页（模拟运行）](../screenshots/home-tv.png)
 
-> 上图为横屏版首页在 1280×720 画面下的模拟运行截图：左侧竖向导航、搜索栏、影视榜单标签与 6 列海报网格，侧栏右下角为 ▶ LeTV 品牌位，红色描边是遥控器默认焦点（搜索按钮）。海报为演示用示例图，实际运行时由榜单接口返回。
+> 上图为横屏版首页在 1280×720 画面下的模拟运行截图：左侧竖向导航、搜索栏、影视榜单标签与 6 列海报网格，侧栏底部为 ▶ 在上、LeTV 在下的满宽品牌位，红色描边是遥控器默认焦点（搜索按钮）。海报为演示用示例图，实际运行时由榜单接口返回。
 
 ---
 
 ## 下载与安装
-
-**平板版 V4.2 — `LeTV for tablet`（不内置解码，保留投屏）**
-
-| 项目 | 值 |
-| --- | --- |
-| 安装包 | [`LeTV4.2-tablet.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk)（340,198 字节，约 332 KB） |
-| 版本 | V4.2（versionCode 40） |
-| 应用名 | `LeTV for tablet` |
-| 包名 | `com.letv.webview.tablet`（独立包名，可与手机版 / 电视版共存） |
-| 系统要求 | Android 5.0（API 21）及以上；平板 |
-| 屏幕方向 | 固定横屏（`sensorLandscape`） |
-| 内置解码 | **无第三方解码库**，仅 WebView + hls.js |
-| 投屏 | 支持（分享、其他播放器、复制地址、系统无线投屏、DLNA + 本地转发代理） |
-| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
-| MD5 | `6c3a5cfd800226c8eb3625d0924eb9a8` |
-
-**电视版 V4.3 — `LeTV for television`（内置解码，无屏幕分享）**
-
-| 项目 | 值 |
-| --- | --- |
-| 安装包 | [`LeTV4.3-television.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk)（42,552,101 字节，约 40.6 MB） |
-| 版本 | V4.3（versionCode 41） |
-| 应用名 | `LeTV for television` |
-| 包名 | `com.letv.webview.tv`（独立包名，可与手机版 / 平板版共存） |
-| 系统要求 | Android 5.0（API 21）及以上；Android TV、电视盒子 |
-| 屏幕方向 | 固定横屏（`sensorLandscape`），含 `LEANBACK_LAUNCHER` 桌面入口与 banner |
-| 内置解码 | WebView（hls.js）+ 原生 libVLC 3.7.0 软解兜底（FFmpeg，仅 `arm64-v8a` / `armeabi-v7a`） |
-| 投屏 / 屏幕分享 | **已移除**：无全屏「投屏」按钮、无分享弹窗与 DLNA / 代理代码、无 Wi-Fi 投屏权限 |
-| 权限 | 仅 `INTERNET`、`ACCESS_NETWORK_STATE` 2 项 |
-| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
-| MD5 | `2908a0e0f06b247d3dbcc866e59ac85d` |
-
-> libVLC 软解库仅内置于电视版，安装包约 40.6 MB、安装后占用约 100 MB；平板版与手机版不含软解模块，均约 330 KB。
 
 **手机版 V4.1（竖屏）**
 
@@ -100,8 +50,46 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 | 版本 | V4.1（versionCode 39） |
 | 包名 | `com.letv.webview` |
 | 系统要求 | Android 5.0（API 21）及以上 |
+| 屏幕方向 | 固定竖屏（`portrait`，播放全屏可横屏） |
+| 内置解码 | **无第三方解码库**，仅 WebView + hls.js |
+| 投屏 | 支持（分享、其他播放器、复制地址、系统无线投屏、DLNA + 本地转发代理） |
 | 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
 | MD5 | `1a1278002b309bc814256f2be3a00759` |
+
+**平板版 V4.2 — `LeTV for tablet`（不内置解码，保留投屏）**
+
+| 项目 | 值 |
+| --- | --- |
+| 安装包 | [`LeTV4.2-tablet.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk)（341,985 字节，约 334 KB） |
+| 版本 | V4.2（versionCode 40） |
+| 应用名 | `LeTV for tablet` |
+| 包名 | `com.letv.webview.tablet`（独立包名，可与手机版 / 电视版共存） |
+| 系统要求 | Android 5.0（API 21）及以上；平板 |
+| 屏幕方向 | 固定横屏（`sensorLandscape`） |
+| 内置解码 | **无第三方解码库**，仅 WebView + hls.js |
+| 投屏 | 支持（分享、其他播放器、复制地址、系统无线投屏、DLNA + 本地转发代理） |
+| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
+| MD5 | `d4b8d6c2ffc19d6d19c36a42a00e3d9a` |
+
+**电视版 V4.3 — `LeTV for television`（内置解码，无屏幕分享）**
+
+| 项目 | 值 |
+| --- | --- |
+| 安装包 | [`LeTV4.3-television.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk)（42,553,901 字节，约 40.6 MB） |
+| 版本 | V4.3（versionCode 41） |
+| 应用名 | `LeTV for television` |
+| 包名 | `com.letv.webview.tv`（独立包名，可与手机版 / 平板版共存） |
+| 系统要求 | Android 5.0（API 21）及以上；Android TV、电视盒子 |
+| 屏幕方向 | 固定横屏（`sensorLandscape`），含 `LEANBACK_LAUNCHER` 桌面入口与 banner |
+| 内置解码 | WebView（hls.js）+ 原生 libVLC 3.7.0 软解兜底（FFmpeg） |
+| 投屏 / 屏幕分享 | **已移除**：无全屏「投屏」按钮、无分享弹窗与 DLNA / 代理代码 |
+| 权限 | 仅 `INTERNET`、`ACCESS_NETWORK_STATE` 2 项 |
+| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
+| MD5 | `c7066eff63af40fb5bd92aa9c75760c5` |
+
+> libVLC 软解库仅内置于电视版，安装包约 40.6 MB、安装后占用约 100 MB；平板版与手机版不含软解模块，均约 330 KB。
+
+
 
 **安装步骤**
 
@@ -128,7 +116,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 | 播放历史 | 自动记录点播与直播，支持全部 / 影片 / 频道筛选、单条删除、清空 |
 | 弱网优化 | 自动识别弱网并切换流畅策略、ABR 参数收紧、分片多重试、失败自动换线 |
 | 设置与源管理 | 播放偏好切换、点播源 / 直播源自由增删、当前网络策略实时展示 |
-| 大屏横屏（平板版 / 电视版） | 左侧竖向导航（LeTV 品牌位于侧栏右下角，隐藏顶部栏）、首页多列卡片、详情窄幅右栏与单行分集、直播窄幅单列频道与左上角频道名、设置分栏；遥控器焦点导航与媒体键控制 |
+| 大屏横屏（平板版 / 电视版） | 左侧竖向导航（▶ 在上、LeTV 在下的满宽品牌位位于侧栏底部，隐藏顶部栏）、首页多列卡片、详情窄幅右栏与单列分集、直播窄幅单列频道与左上角频道名、设置分栏；遥控器焦点导航与媒体键控制 |
 | 直播软解（仅电视版） | 内置 libVLC 软解模块：直播源在 WebView 解不了时自动切换原生软解播放，也可手动点「软解」；软解层内可切台、暂停与快退快进；平板版与手机版不含该模块 |
 
 ---
@@ -296,24 +284,24 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 区域 | 横屏大屏布局 |
 | --- | --- |
-| 导航 | 底部标签栏改为左侧 96px 竖向导航（首页 / 直播 / 收藏 / 历史 / 设置），LeTV 文字与 ▶ logo 位于侧栏最右下角，顶部栏整体隐藏以释放一行高度 |
+| 导航 | 底部标签栏改为左侧 96px 竖向导航（首页 / 直播 / 收藏 / 历史 / 设置），▶ logo 在上、LeTV 文字在下、两者各占满导航栏宽度并居中贴底，顶部栏整体隐藏以释放一行高度 |
 | 首页 / 搜索 | 卡片网格列宽 148px，960dp 宽屏正好 5 列；`≥1200dp` 时提升到 168px；搜索栏加宽到 780px，输入框与按钮高 52px |
-| 详情页 | 左右双栏：左列为影片信息、大尺寸播放器，右列收窄为 240px；资源来源按钮缩小，分集改为单行横向滚动 |
-| 直播页 | 左列播放器吸顶固定、左上角显示当前频道名；右列收窄为 240px 单列频道列表；隐藏测速图例，仅在频道左侧以绿 / 黄 / 红点标记速度 |
+| 详情页 | 左右双栏：左列为影片信息、大尺寸播放器，右列收窄为 128px、分集按钮同步变窄以让播放区尽可能大；两个点播源按钮固定一行、仅后台测速不显示毫秒数值；分集改为单列纵向滚动（每个按钮一行） |
+| 直播页 | 播放器左上角以小号半透明浮层显示频道名，播放区高度上限放宽至 `calc(100vh - 138px)` 放大画面；右列收窄为 128px 单列频道列表且与播放区等高、底部对齐；隐藏测速图例，仅在频道左侧以绿 / 黄 / 红点标记速度；筛选栏与播放区之间显示 2~3 行当前频道简介与护眼提示 |
 | 设置页 | 播放偏好三列卡片，点播源 / 直播源两列排列，添加行输入框与按钮高 46px |
 | 浮层 | 免责声明、收藏弹窗、Toast 按比例放大，适合 3 米观看距离 |
 
 ### 横屏布局要点
 
-- **侧栏品牌位**：将顶部栏的 ▶ logo 与 LeTV 文字移到左侧导航栏最右下角，并隐藏整个顶部栏，为内容区多释放约 58px 高度。
-- **点播详情页**：右列从自适应比例收窄为固定 240px，播放器获得更多横向空间；资源来源（线路）按钮缩小为 `5px 9px / 12px`；分集改为单行横向滚动，按钮单行不换行，遥控器左右键可沿单行移动并自动滚动到可见位置。
-- **直播页**：隐藏「速度标记」图例，并去掉频道的彩色左边框，只用频道名称左侧的绿（快）/ 黄（慢）/ 红（极慢）圆点标记；频道区收窄为 240px 从上到下单列列表（≥1200dp 为 260px）；播放器左上角以半透明浮层显示当前频道名，软解层切台与全屏滑动切台都会同步更新。
+- **侧栏品牌位**：将顶部栏的 ▶ logo 与 LeTV 文字移到左侧导航栏底部，改为 ▶ logo 在上、LeTV 文字在下的纵向排列，两者宽度均撑满导航栏内容宽度并居中，同时隐藏整个顶部栏，为内容区多释放约 58px 高度。
+- **点播详情页**：右列从自适应比例收窄为固定 128px、分集按钮同步变窄，播放器尽可能占满横向空间，且播放器获得遥控器焦点时不再显示红色描边；两个点播源（线路）按钮固定在同一行等宽排列并缩小为 `5px 4px / 11px`、长名称省略，测速仍后台执行用于自动择优，但按钮与提示中**不再显示毫秒数值**；分集改为单列纵向滚动，每个按钮占一行且文字不换行，遥控器上下键可沿单列上下移动并自动滚动到可见位置。
+- **直播页**：隐藏「速度标记」图例，并去掉频道的彩色左边框，只用频道名称左侧的绿（快）/ 黄（慢）/ 红（极慢）圆点标记；频道区收窄为 128px 从上到下单列列表（与点播详情页右列一致，≥1200dp 同样为 128px），频道按钮同步收紧内边距并省略过长名称，播放区高度上限放宽至 `calc(100vh - 138px)`（点播详情页仍为 `calc(100vh - 192px)`），充分利用纵向空间放大观看画面，且频道栏与播放区等高、底部对齐；筛选频道栏与播放区之间显示当前频道简介（频道名、分类、来源与线路测速状态，尾部为护眼提示「看电视时请保持合适距离……祝您观影愉快！」，宽度与播放区一致，限制 2~3 行文字；点击频道、遥控器切台、软解切台与起播都会同步更新）；播放器左上角以缩小后的轻量半透明浮层（12px 字号）显示当前频道名，减少遮挡画面；频道按钮的遥控器焦点红框仅在按过遥控器方向 / 确定键后显示，触摸滑动或鼠标点击频道时不会残留红框。
 
 以上规则同样写在 `(min-width: 800px) and (orientation: landscape)` 媒体查询及 `html.bigscreen` 相关样式中，手机版竖屏界面不受影响。
 
 ### 遥控器操作
 
-大屏版由原生 `dispatchKeyEvent` 统一接收遥控器 / 键盘按键，转发给前端焦点引擎 `App.tvKey`：方向键按屏幕几何位置移动到最近的焦点，当前焦点以 3px 红色描边高亮；焦点落在视频上时改为高亮整个播放器外框。弹窗打开时焦点被限制在弹窗内。
+大屏版由原生 `dispatchKeyEvent` 统一接收遥控器 / 键盘按键，转发给前端焦点引擎 `App.tvKey`：方向键按屏幕几何位置移动到最近的焦点，当前焦点以 3px 红色描边高亮；焦点落在视频上时改为高亮整个播放器外框。弹窗打开时焦点被限制在弹窗内。为避免触摸滑动时残留红框，焦点红框仅在按过遥控器方向 / 确定键后显示，触摸或鼠标操作即隐藏；点播详情页播放器外框不显示红框。
 
 | 按键 | 页面导航态 | 视频聚焦 / 全屏播放态 |
 | --- | --- | --- |
@@ -557,8 +545,8 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk LeTV
 | 应用名 | `LeTV for tablet` |
 | 包名 | `com.letv.webview.tablet` |
 | 版本 | V4.2（versionCode 40） |
-| 安装包 | `LeTV4.2-tablet.apk`（340,198 字节，约 332 KB） |
-| MD5 | `6c3a5cfd800226c8eb3625d0924eb9a8` |
+| 安装包 | `LeTV4.2-tablet.apk`（341,985 字节，约 334 KB） |
+| MD5 | `d4b8d6c2ffc19d6d19c36a42a00e3d9a` |
 | 屏幕方向 | `sensorLandscape`（固定横屏） |
 | 最低系统 | Android 5.0（API 21） |
 | 目标系统 | Android 14（API 34） |
@@ -575,8 +563,8 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk LeTV
 | 应用名 | `LeTV for television` |
 | 包名 | `com.letv.webview.tv` |
 | 版本 | V4.3（versionCode 41） |
-| 安装包 | `LeTV4.3-television.apk`（42,552,101 字节，约 40.6 MB） |
-| MD5 | `2908a0e0f06b247d3dbcc866e59ac85d` |
+| 安装包 | `LeTV4.3-television.apk`（42,553,901 字节，约 40.6 MB） |
+| MD5 | `c7066eff63af40fb5bd92aa9c75760c5` |
 | 屏幕方向 | `sensorLandscape`（固定横屏），Android TV banner |
 | 最低系统 | Android 5.0（API 21） |
 | 目标系统 | Android 14（API 34） |
@@ -611,7 +599,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk LeTV
 - `LeTV4.2-tablet.apk`：`com.letv.webview.tablet`、`LeTV for tablet`、versionCode 40 / 4.2、`sensorLandscape`、4 项权限、**无 `native-code`**（不内置解码）、保留真实 `DlnaCaster` / `LocalProxyServer` 与 SSDP / SOAP 代码。
 - `LeTV4.3-television.apk`：`com.letv.webview.tv`、`LeTV for television`、versionCode 41 / 4.3、`sensorLandscape`、`LEANBACK_LAUNCHER` 与 banner、`native-code` 仅 `arm64-v8a` 与 `armeabi-v7a`、**仅 2 项权限**，投屏类为空桩、dex 中无 SSDP / MulticastLock / 本地代理实现。
 - 两个 APK 的 5 个 `assets` 文件均与源码逐字节 MD5 一致；离线 `--offline` 构建通过，libVLC 来自仓库内置 `app/libs/libvlc-all-3.7.0-arm.aar`。
-- 自动化校验：47 项发布拆分断言 + 29 项横屏布局断言 + 91 项软解断言 + 92 项大屏交互断言 + 17 项 4.1 断言 + 24 项 3.29 断言全部通过；JS 语法检查通过。
+- 自动化校验：47 项发布拆分断言 + 55 项横屏布局断言 + 58 项详情页分集断言 + 91 项软解断言 + 92 项大屏交互断言 + 17 项 4.1 断言 + 24 项 3.29 断言全部通过；JS 语法检查通过。
 - 手机 flavor 回归构建通过：`LeTV`、`com.letv.webview`、竖屏、versionCode 39 / 4.1、340,182 字节、无原生库、权限与签名不变。
 
 **4.1 手机版发行校验**
@@ -626,9 +614,11 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk LeTV
 
 | 版本 | MD5 |
 | --- | --- |
-| 4.3（电视版 · 当前） | `2908a0e0f06b247d3dbcc866e59ac85d` |
+| 4.3（电视版 · 当前） | `c7066eff63af40fb5bd92aa9c75760c5` |
+| 4.3（电视版 · 初版附件） | `2908a0e0f06b247d3dbcc866e59ac85d` |
 | 4.3（早期横屏版 · 归档） | `7c3fe37fe1f8a2419dbdeaa02d532bf4` |
-| 4.2（平板版 · 当前） | `6c3a5cfd800226c8eb3625d0924eb9a8` |
+| 4.2（平板版 · 当前） | `d4b8d6c2ffc19d6d19c36a42a00e3d9a` |
+| 4.2（平板版 · 初版附件） | `6c3a5cfd800226c8eb3625d0924eb9a8` |
 | 4.2（早期横屏版 · 归档） | `307e587b85fe1201ace0417334e0abaf` |
 | 4.1（手机版） | `1a1278002b309bc814256f2be3a00759` |
 | 4.0 | `14972576eaec0af3cb168383bc17fe68` |
@@ -640,8 +630,8 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk LeTV
 
 | 版本 | 类型 | 主要内容 |
 | --- | --- | --- |
-| **4.3（电视版）** | 调整 / 新增 | 独立发行 `LeTV for television`（`LeTV4.3-television.apk`，包名 `com.letv.webview.tv`，versionCode 41）：内置 libVLC 3.7.0 软解模块（FFmpeg 强制软解、自动兜底 + 手动「软解」按钮、软解层遥控器切台与暂停快退快进），AAR 随仓库内置、离线可构建；**去掉屏幕分享 / 投屏功能与显示**，移除全屏「投屏」按钮、投屏弹窗、DLNA / 本地代理实现与 Wi-Fi 投屏权限，仅保留 2 项必要权限；并入横屏布局优化 |
-| **4.2（平板版）** | 调整 / 新增 | 独立发行 `LeTV for tablet`（`LeTV4.2-tablet.apk`，包名 `com.letv.webview.tablet`，versionCode 40）：左侧竖向导航、宽屏多列网格、详情 / 直播双栏、设置分栏、遥控器焦点导航与媒体键控制、播放器「全屏」按钮与原生手势注入；**不内置解码器**（仅 WebView + hls.js，约 332 KB），保留完整投屏能力；并入横屏布局优化：LeTV 文字与 ▶ logo 移至侧栏右下角并隐藏顶部栏、详情页右栏收窄与单行分集、直播页仅用绿 / 黄 / 红点标记且单列频道、播放器左上角显示当前频道名 |
+| **4.3（电视版）** | 调整 / 新增 | 独立发行 `LeTV for television`（`LeTV4.3-television.apk`，包名 `com.letv.webview.tv`，versionCode 41）：内置 libVLC 3.7.0 软解模块（FFmpeg 强制软解、自动兜底 + 手动「软解」按钮、软解层遥控器切台与暂停快退快进），AAR 随仓库内置、离线可构建；**去掉屏幕分享 / 投屏功能与显示**，移除全屏「投屏」按钮、投屏弹窗、DLNA / 本地代理实现与 Wi-Fi 投屏权限，仅保留 2 项必要权限；并入横屏布局优化 |；同步并入 128px 右列、单列纵向分集、护眼简介与大尺寸直播播放区优化
+| **4.2（平板版）** | 调整 / 新增 | 独立发行 `LeTV for tablet`（`LeTV4.2-tablet.apk`，包名 `com.letv.webview.tablet`，versionCode 40）：左侧竖向导航、宽屏多列网格、详情 / 直播双栏、设置分栏、遥控器焦点导航与媒体键控制、播放器「全屏」按钮与原生手势注入；**不内置解码器**（仅 WebView + hls.js，约 334 KB），保留完整投屏能力；并入横屏布局优化：▶ logo 在上、LeTV 文字在下并撑满侧栏宽度，隐藏顶部栏、详情页右栏收窄至 128px 与单列分集（每按钮一行，遥控器上下键沿单列移动并自动滚入可见区）、两个点播源按钮固定同行且只测速不显示毫秒数值、直播页仅用绿 / 黄 / 红点标记且单列频道、播放器左上角显示当前频道名 |；直播页右列 128px 并与放大后的播放区底部对齐、新增 2~3 行当前频道简介（含护眼提示）、焦点红框仅在遥控器操作时显示
 | 4.1 | 修复 | 首页搜索按钮补齐 46px 热区与最小宽度；关闭 overview 缩放、固定字体缩放；支持回车搜索 |
 | 4.0 | 正式版 | 以 3.29 为稳定基线升版本号，功能代码零改动 |
 | 3.29 | 修复 | 红牛源搜索无结果：Java TLS 指纹被 Cloudflare 拦截，改为 WebView XHR 分流 |
