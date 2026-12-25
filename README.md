@@ -59,6 +59,20 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 ## 下载与安装
 
+**手机版 V4.1（竖屏）**
+
+| 项目 | 值 |
+| --- | --- |
+| 安装包 | [`LeTV4.1.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk)（310,462 字节，约 303 KB） |
+| 版本 | V4.1（versionCode 39） |
+| 包名 | `com.letv.webview` |
+| 系统要求 | Android 5.0（API 21）及以上 |
+| 屏幕方向 | 自动横屏（`sensorLandscape`） |
+| 内置解码 | **无第三方解码库**，仅 WebView + hls.js |
+| 投屏 | 支持（分享、其他播放器、复制地址、系统无线投屏、DLNA + 本地转发代理） |
+| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
+| MD5 | `1a1278002b309bc814256f2be3a00759` |
+
 **平板版 V4.2 — `LeTV for tablet`（不内置解码，保留投屏）**
 
 | 项目 | 值 |
@@ -83,25 +97,16 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 | 应用名 | `LeTV for television` |
 | 包名 | `com.letv.webview.tv`（独立包名，可与手机版 / 平板版共存） |
 | 系统要求 | Android 5.0（API 21）及以上；Android TV、电视盒子 |
-| 屏幕方向 | 固定横屏（`sensorLandscape`），含 `LEANBACK_LAUNCHER` 桌面入口与 banner |
-| 内置解码 | WebView（hls.js）+ 原生 libVLC 3.7.0 软解兜底（FFmpeg，仅 `arm64-v8a` / `armeabi-v7a`） |
-| 投屏 / 屏幕分享 | **已移除**：无全屏「投屏」按钮、无分享弹窗与 DLNA / 代理代码、无 Wi-Fi 投屏权限 |
+| 屏幕方向 | 固定横屏（`sensorLandscape`），含`LEANBACK_LAUNCHER`桌面入口与banner|
+| 内置解码 | WebView（hls.js）+ 原生 libVLC 3.7.0 软解兜底（FFmpeg） |
+| 投屏 / 屏幕分享 | **已移除**：无全屏「投屏」按钮、无分享弹窗与 DLNA / 代理代码 |
 | 权限 | 仅 `INTERNET`、`ACCESS_NETWORK_STATE` 2 项 |
 | 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
 | MD5 | `2908a0e0f06b247d3dbcc866e59ac85d` |
 
 > libVLC 软解库仅内置于电视版，安装包约 40.6 MB、安装后占用约 100 MB；平板版与手机版不含软解模块，均约 330 KB。
 
-**手机版 V4.1（竖屏）**
 
-| 项目 | 值 |
-| --- | --- |
-| 安装包 | [`LeTV4.1.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk)（310,462 字节，约 303 KB） |
-| 版本 | V4.1（versionCode 39） |
-| 包名 | `com.letv.webview` |
-| 系统要求 | Android 5.0（API 21）及以上 |
-| 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
-| MD5 | `1a1278002b309bc814256f2be3a00759` |
 
 **安装步骤**
 
