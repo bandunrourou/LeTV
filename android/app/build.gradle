@@ -10,8 +10,24 @@ android {
         applicationId "com.letv.webview"
         minSdk 21
         targetSdk 34
-        versionCode 39
-        versionName "4.1"
+        versionCode 40
+        versionName "4.2"
+        // mobile：竖屏手机版（默认）；bigscreen：平板 / TV 横屏版
+        manifestPlaceholders = [screenOrientation: "portrait"]
+    }
+
+    flavorDimensions "screen"
+    productFlavors {
+        mobile {
+            dimension "screen"
+            applicationId "com.letv.webview"
+        }
+        bigscreen {
+            dimension "screen"
+            // 独立包名，可与手机版共存；应用名为 LeTV TV
+            applicationId "com.letv.webview.tv"
+            manifestPlaceholders = [screenOrientation: "sensorLandscape"]
+        }
     }
 
     signingConfigs {

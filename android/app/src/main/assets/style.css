@@ -176,6 +176,15 @@ button { -webkit-appearance:none; appearance:none; touch-action:manipulation; }
   padding:0; line-height:28px; text-align:center; border:none; border-radius:50%;
   background:rgba(0,0,0,.38); color:#fff; font-size:20px; cursor:pointer; }
 .player-fav-star.on { color:#ffd34d; }
+/* 大屏版播放器「全屏」按钮：仅 bigscreen 版显示（遥控器 / 触摸均可触发全屏播放）。
+   手机版不显示，播放器仍使用 WebView 原生全屏按钮。 */
+.player-fs-btn { display:none; }
+html.bigscreen .player-fs-btn { display:inline-flex; align-items:center; justify-content:center;
+  position:absolute; top:10px; right:56px; z-index:6; height:40px; padding:0 18px;
+  border:1px solid rgba(255,255,255,.45); border-radius:20px; background:rgba(0,0,0,.52);
+  color:#fff; font-size:15px; letter-spacing:1px; cursor:pointer; }
+html.bigscreen .player-fs-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(255,71,87,.25); background:rgba(0,0,0,.72); }
 
 .fav-tabs { display:flex; gap:8px; margin-bottom:12px; }
 .fav-tab { flex:1; background:#1c1c26; border:1px solid #2d2d3a; color:#a8a8b8; border-radius:8px;
@@ -229,3 +238,127 @@ button { -webkit-appearance:none; appearance:none; touch-action:manipulation; }
   background:#ff4757; color:#fff; border:none; border-radius:8px; padding:0 14px; font-size:14px; cursor:pointer; }
 .fav-dialog-close { width:100%; margin-top:10px; background:none; border:none; color:#8a8a99;
   font-size:13px; cursor:pointer; padding:8px; }
+
+/* ================= TV / 平板 遥控器焦点样式 =================
+   由前端焦点引擎在 bigscreen 版 / 键盘方向键操作时添加 .tv-focus。
+   手机竖屏触摸场景不会出现该类名，样式保持零影响。 */
+.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(255,71,87,.25); z-index:6; position:relative; }
+.card.tv-focus { outline-offset:4px; border-radius:10px; }
+.channel-list button.tv-focus, .episode-list button.tv-focus { outline-offset:1px; }
+.player-wrap.tv-focus-host, .live-player-wrap.tv-focus-host { outline:3px solid #ff4757; outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(255,71,87,.25); }
+#tabbar .tab.tv-focus { outline-offset:-3px; box-shadow:none; background:rgba(255,71,87,.18); }
+
+/* ================= 大屏横屏适配（Tablet / TV） =================
+   手机版锁定竖屏，不会命中该媒体查询；平板横屏与 TV
+   （逻辑宽度不小于 800px）自动启用：左侧竖向导航、宽屏多列网格、
+   详情/直播左右双栏、设置宽屏分栏、更大的按钮与文字。 */
+@media (min-width: 800px) and (orientation: landscape) {
+  body { padding:0 0 0 96px; }
+
+  /* 顶部栏：让位左侧导航；设置入口已在侧边栏中 */
+  #topbar { height:58px; padding:0 26px; }
+  #topbar .brand { font-size:20px; gap:10px; }
+  #topbar .logo { font-size:23px; }
+  #topbar .top-actions { display:none; }
+
+  /* 左侧竖向导航栏 */
+  #tabbar { top:0; bottom:0; left:0; right:auto; width:96px; height:auto;
+    flex-direction:column; justify-content:flex-start; gap:6px;
+    padding:10px 8px; border-top:none; border-right:1px solid #262633; background:#12121a; }
+  #tabbar .tab { flex:0 0 auto; width:100%; height:84px; border-radius:12px; font-size:13px; gap:4px; }
+  #tabbar .tab span { font-size:26px; }
+  #tabbar .tab.active { background:rgba(255,71,87,.14); }
+
+  .page { padding:16px 26px 28px; max-width:1560px; margin:0 auto; }
+
+  /* 搜索栏与通用控件放大，适配大屏观看距离 */
+  .search-bar { gap:10px; margin-bottom:14px; max-width:780px; }
+  .search-bar input { min-height:52px; font-size:17px; padding:12px 16px; border-radius:10px; }
+  .search-bar button { min-width:96px; min-height:52px; height:52px; font-size:18px; border-radius:10px; }
+  .search-bar.compact { max-width:460px; }
+  .search-bar.compact input { min-height:44px; font-size:15px; padding:10px 14px; }
+
+  .hot-head { font-size:17px; }
+  .hot-tabs { gap:8px; }
+  .hot-tab { padding:9px 17px; font-size:14px; }
+  .hint { font-size:15px; }
+
+  /* 首页 / 收藏 / 搜索结果：更宽的网格与更大的卡片（960dp 电视屏正好 5 列） */
+  .grid { grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:16px; }
+  .card .title { font-size:14px; margin-top:8px; }
+  .card .meta { font-size:12px; }
+  .card .poster .ph { font-size:38px; }
+  .load-more button { padding:12px 40px; font-size:15px; min-height:46px; }
+
+  /* 详情 / 播放页：左列播放器，右列剧集 */
+  #page-detail.active { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(280px,1fr);
+    grid-template-rows:auto auto auto; column-gap:22px; align-items:start; }
+  #page-detail .back-btn { grid-column:1; grid-row:1; justify-self:start; padding:2px 0 8px; font-size:16px; }
+  #page-detail #detailInfo { grid-column:1; grid-row:2; }
+  #page-detail .detail-head h2 { font-size:22px; margin-bottom:6px; }
+  #page-detail .detail-head .desc { font-size:13px; max-height:3.1em; overflow:hidden; margin-bottom:8px; }
+  #page-detail .detail-head .tags { margin-bottom:8px; }
+  #page-detail .player-wrap { grid-column:1; grid-row:3; margin-bottom:0; border-radius:12px; }
+  #page-detail .player-wrap video { max-height:calc(100vh - 250px); object-fit:contain; }
+  #page-detail #episodeTabs { grid-column:2; grid-row:1 / span 2; align-content:start;
+    max-height:126px; overflow-y:auto; margin-bottom:0; padding-top:4px; }
+  #page-detail #episodeList { grid-column:2; grid-row:3; max-height:calc(100vh - 196px);
+    overflow-y:auto; align-content:start; grid-template-columns:repeat(auto-fill,minmax(74px,1fr));
+    gap:8px; padding-right:4px; }
+  #page-detail .episode-tabs button { padding:8px 13px; font-size:14px; }
+  #page-detail .episode-list button { padding:11px 0; font-size:14px; }
+  .player-fav-star { width:36px; height:36px; line-height:34px; font-size:24px; top:10px; right:10px; }
+
+  /* 直播页：左侧播放器吸顶，右侧多列频道列表 */
+  #page-live { padding-bottom:18px; }
+  #liveLayout { display:grid; grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);
+    gap:18px; align-items:start; }
+  .live-layout .live-player-wrap { position:sticky; top:74px; margin-bottom:0; border-radius:12px; }
+  .live-player-wrap video { max-height:calc(100vh - 200px); object-fit:contain; }
+  .channel-list { max-height:calc(100vh - 186px); overflow-y:auto;
+    grid-template-columns:repeat(auto-fill,minmax(134px,1fr)); gap:9px; padding-right:4px; }
+  .channel-list button { padding:12px 22px 12px 9px; font-size:14px; border-radius:8px; }
+  .speed-legend { font-size:12px; margin-bottom:12px; }
+
+  /* 收藏 / 历史 */
+  #page-fav .fav-tabs, #page-history .fav-tabs { max-width:480px; }
+  .fav-folder { padding:9px 16px; font-size:14px; }
+  .fav-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:10px; }
+  .fav-live-row { padding:13px 15px; font-size:14px; }
+  .history-row { padding:12px 14px; font-size:14px; }
+  .history-clear { padding:11px 16px; font-size:13px; min-height:44px; }
+
+  /* 设置页：三列播放偏好 + 两列源列表，充分利用横向空间 */
+  #page-settings { max-width:1240px; }
+  #page-settings .sec-title { font-size:17px; margin:20px 0 12px; }
+  .play-mode-list { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .play-mode-item { padding:14px 15px; align-items:flex-start; }
+  .play-mode-item .pm-name { font-size:16px; }
+  .play-mode-item .pm-desc { font-size:12px; }
+  .net-status { font-size:12px; }
+  .source-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .source-item { padding:12px 14px; font-size:14px; min-height:52px; }
+  .source-item .del { min-width:40px; min-height:40px; font-size:22px; }
+  .add-row input { min-height:46px; font-size:14px; padding:10px 13px; }
+  .add-row button { min-height:46px; font-size:15px; padding:0 24px; }
+  .about p { font-size:14px; }
+
+  /* 浮层：提示、免责声明与收藏弹窗 */
+  .toast { bottom:32px; font-size:16px; padding:13px 26px; border-radius:10px; max-width:70%; }
+  .disclaimer-box { max-width:600px; max-height:88vh; padding:26px 28px 20px; }
+  .disclaimer-box h3 { font-size:21px; }
+  .disclaimer-box .dbody { font-size:14px; line-height:1.8; }
+  .disclaimer-box .dbtn { padding:14px; font-size:17px; }
+  .fav-dialog { max-width:460px; padding:22px 20px 16px; }
+  .fav-option { padding:14px 16px; font-size:15px; min-height:48px; }
+  .fav-new input { min-height:44px; font-size:14px; }
+  .fav-new button { min-height:44px; padding:0 18px; font-size:15px; }
+}
+
+/* 更大尺寸电视 / 平板：进一步提高卡片与频道密度 */
+@media (min-width: 1200px) and (orientation: landscape) {
+  .grid { grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); }
+  .channel-list { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+}

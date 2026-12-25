@@ -39,6 +39,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.view.Display;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.OrientationEventListener;
 import android.view.View;
@@ -131,9 +132,14 @@ public class MainActivity extends Activity {
 
     private static final String PREF = "letv_pref";
 
+    // 平板 / TV 横屏版（bigscreen flavor）：Activity 固定横屏，不参与手机端的
+    // 加速度姿态自动全屏，改为启用左侧导航 / 宽屏布局 / 遥控器方向键焦点导航。
+    private boolean bigScreen = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        bigScreen = getResources().getBoolean(R.bool.bigscreen);
         root = new FrameLayout(this);
         setContentView(root);
 
@@ -204,13 +210,15 @@ public class MainActivity extends Activity {
         caster = new DlnaCaster(this);
         proxy = new LocalProxyServer(this);
 
-        // 读取旋转锁定偏好，并启动物理方向监听
+        // 读取旋转锁定偏好，并启动物理方向监听（大屏横屏版固定横屏，不需要姿态自动全屏）
         rotationLocked = "1".equals(getSharedPreferences(PREF, MODE_PRIVATE).getString(PREF_ROTATE_LOCK, "0"));
-        setupOrientation();
-        if (orientationListener != null && orientationListener.canDetectOrientation()) {
-            orientationListener.enable();
+        if (!bigScreen) {
+            setupOrientation();
+            if (orientationListener != null && orientationListener.canDetectOrientation()) {
+                orientationListener.enable();
+            }
+            enableAccel();   // 持续姿态采样：横置/竖着状态随时被感知
         }
-        enableAccel();   // 持续姿态采样：横置/竖着状态随时被感知
     }
 
     /** 全屏视频容器：拦截明显横向滑动切换剧集，点击/纵向滑动仍交给播放器本身 */
@@ -803,7 +811,7 @@ public class MainActivity extends Activity {
      * 因此 pending 为 false，竖屏时不会被自动退出（保留用户手动全屏）。
      */
     private void issueAutoEnterRequest() {
-        if (webView == null || customView != null || rotationLocked) return;
+        if (bigScreen || webView == null || customView != null || rotationLocked) return;
         autoEnterPending = true;
         // 先建立用户激活上下文，再让 JS 调用 webkitEnterFullscreen，否则内核因
         // "无用户手势"拒绝全屏（点一下播放窗口后正常即此原因）。
@@ -818,6 +826,7 @@ public class MainActivity extends Activity {
      * 这是根治"有时可以有时不可以"的关键：任何单次触发失败都会被后续周期纠正。
      */
     private void startReconcile() {
+        if (bigScreen) return;   // 大屏横屏版固定横屏，不跑姿态对账
         if (rotationLocked || fullscreenReconcile != null) return;   // 锁定/已在运行则不启动
         fullscreenReconcile = new Runnable() {
             @Override public void run() {
@@ -913,7 +922,7 @@ public class MainActivity extends Activity {
 
     /** 进入横屏沉浸式全屏 */
     private void enterFullscreenMode() {
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        if (!bigScreen) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             getWindow().getDecorView().setSystemUiVisibility(
@@ -932,7 +941,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         }
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        if (!bigScreen) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     }
 
     /** 视频全屏：点击全屏按钮 → 横屏沉浸式显示，外层容器负责左右滑动切集 */
@@ -958,21 +967,26 @@ public class MainActivity extends Activity {
         castLp.setMargins(dp(6), dp(6), 0, 0);
         wrapper.addView(castButton, castLp);
         castButton.bringToFront();
+        // 大屏版遥控器场景：投屏按钮不参与焦点导航（仍可触摸点击）
+        if (bigScreen) castButton.setFocusable(false);
         castButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showCastDialog(); }
         });
 
-        // 右上角旋转锁定按钮：抽象锁形、尽量小，点击切换锁定/非锁定
-        int lockSize = dp(26);
-        rotateLockButton = new RotateLockView(this, rotationLocked);
-        rotateLockButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setRotationLocked(!rotationLocked); }
-        });
-        FrameLayout.LayoutParams lockLp = new FrameLayout.LayoutParams(lockSize, lockSize,
-                Gravity.TOP | Gravity.END);
-        lockLp.setMargins(0, dp(6), dp(6), 0);
-        wrapper.addView(rotateLockButton, lockLp);
-        rotateLockButton.bringToFront();
+        // 右上角旋转锁定按钮：抽象锁形、尽量小，点击切换锁定/非锁定。
+        // 大屏横屏版固定横屏、无旋转自动切换，不显示该按钮。
+        if (!bigScreen) {
+            int lockSize = dp(26);
+            rotateLockButton = new RotateLockView(this, rotationLocked);
+            rotateLockButton.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { setRotationLocked(!rotationLocked); }
+            });
+            FrameLayout.LayoutParams lockLp = new FrameLayout.LayoutParams(lockSize, lockSize,
+                    Gravity.TOP | Gravity.END);
+            lockLp.setMargins(0, dp(6), dp(6), 0);
+            wrapper.addView(rotateLockButton, lockLp);
+            rotateLockButton.bringToFront();
+        }
 
         customView = wrapper;
         customViewCallback = callback;
@@ -1007,6 +1021,43 @@ public class MainActivity extends Activity {
         exitFullscreenMode();
         if (customViewCallback != null) customViewCallback.onCustomViewHidden();
         customViewCallback = null;
+    }
+
+    /**
+     * 大屏横屏版：遥控器 / 键盘按键转发给前端焦点导航引擎。
+     * 方向键、确定键、媒体控制键在 bigscreen 下统一由 JS 的 App.tvKey 处理：
+     * 普通页面移动焦点与点击，视频全屏/聚焦视频时控制播放、快进快退与切台。
+     * 返回键不在此拦截，仍走 onBackPressed 的页面返回逻辑。
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (!bigScreen || webView == null) return super.dispatchKeyEvent(event);
+        String act = tvActionFor(event.getKeyCode());
+        if (act == null) return super.dispatchKeyEvent(event);
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            webView.evaluateJavascript("try{App.tvKey&&App.tvKey('" + act + "')}catch(e){}", null);
+        }
+        return true;
+    }
+
+    private static String tvActionFor(int code) {
+        switch (code) {
+            case KeyEvent.KEYCODE_DPAD_UP: return "up";
+            case KeyEvent.KEYCODE_DPAD_DOWN: return "down";
+            case KeyEvent.KEYCODE_DPAD_LEFT: return "left";
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return "right";
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: return "ok";
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: return "playpause";
+            case KeyEvent.KEYCODE_MEDIA_PLAY: return "play";
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: return "pause";
+            case KeyEvent.KEYCODE_MEDIA_REWIND: return "rewind";
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: return "forward";
+            case KeyEvent.KEYCODE_MEDIA_NEXT: return "next";
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: return "prev";
+            default: return null;
+        }
     }
 
     @Override
@@ -1166,6 +1217,12 @@ public class MainActivity extends Activity {
             return o.toString();
         }
 
+        /** 是否为大屏横屏版（bigscreen flavor）：前端据此启用遥控器焦点导航与宽屏逻辑 */
+        @JavascriptInterface
+        public boolean isBigScreen() {
+            return bigScreen;
+        }
+
         /** 当前物理方向是否为横屏（供前端起播时决定是否自动全屏） */
         @JavascriptInterface
         public boolean isLandscape() {
@@ -1201,6 +1258,27 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     if (customView != null) hideCustomView();
+                }
+            });
+        }
+
+        /**
+         * 大屏横屏版：遥控器 / 触摸点击播放器「全屏」按钮时进入视频全屏。
+         *
+         * 前端点击发生在桥接调用 / evaluateJavascript 上下文，没有用户手势，
+         * webkitEnterFullscreen 会被内核以 "API can only be initiated by a user gesture" 拒绝；
+         * 因此这里在主线程先注入一对合成触摸建立 User Activation，再回调前端对当前
+         * 播放视频发起全屏请求（App.tvFullscreenNow）。大屏版固定横屏、不跑姿态对账，
+         * 全屏只由用户主动触发，返回键即退出，不会自动进 / 退全屏。
+         */
+        @JavascriptInterface
+        public void enterTvFullscreen() {
+            rotationHandler.post(new Runnable() {
+                @Override public void run() {
+                    if (webView == null || customView != null || isFinishing() || isDestroyed()) return;
+                    lastGestureArmMs = 0;   // 主动操作不受自动补进的节流窗口限制
+                    armFullscreenGesture();
+                    webView.evaluateJavascript("try{App.tvFullscreenNow&&App.tvFullscreenNow()}catch(e){}", null);
                 }
             });
         }

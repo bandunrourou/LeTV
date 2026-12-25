@@ -56,6 +56,7 @@
   <div class="player-wrap">
     <video id="player" controls playsinline webkit-playsinline></video>
     <div id="playerHint" class="player-hint">选择剧集开始播放</div>
+    <button id="detailFsBtn" class="player-fs-btn" onclick="App.tvRequestFullscreen()">全屏</button>
     <button id="detailFavStar" class="player-fav-star" title="收藏" onclick="App.favoriteVod()">☆</button>
   </div>
   <div id="episodeTabs" class="episode-tabs"></div>
@@ -77,6 +78,7 @@
     <div class="live-player-wrap">
       <video id="livePlayer" controls playsinline webkit-playsinline></video>
       <div id="livePlayerHint" class="player-hint">选择频道开始播放</div>
+      <button id="liveFsBtn" class="player-fs-btn" onclick="App.tvRequestFullscreen()">全屏</button>
       <button id="liveFavStar" class="player-fav-star" title="收藏频道" onclick="App.favoriteCurrentLive()">☆</button>
     </div>
     <div id="channelList" class="channel-list"></div>

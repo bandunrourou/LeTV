@@ -578,6 +578,8 @@ var App = {
     this.renderFavPage();
     // 首次启动强制展示免责声明，同意后才可使用
     if (storeGet("disclaimerAccepted", "") !== "1") this.showDisclaimer(false);
+    // 大屏横屏版（bigscreen flavor）：启用 TV 遥控器焦点导航
+    this.tvInit();
   },
 
   // ---------- 免责声明 ----------
@@ -587,6 +589,7 @@ var App = {
     var exitBtn = document.getElementById("disclaimerExit");
     if (exitBtn) exitBtn.textContent = fromSettings ? "关闭" : "不同意并退出";
     if (mask) mask.classList.add("show");
+    if (this.tvActive) { this.tvFocusEl = null; this.tvFocusDefaultSoon(60); }
   },
 
   acceptDisclaimer: function () {
@@ -594,6 +597,7 @@ var App = {
     var mask = document.getElementById("disclaimerMask");
     if (mask) mask.classList.remove("show");
     if (!this._disclaimerFromSettings) toast("已同意免责声明，欢迎使用");
+    if (this.tvActive) { this.tvFocusEl = null; this.tvFocusDefaultSoon(80); }
   },
 
   declineDisclaimer: function () {
@@ -626,6 +630,7 @@ var App = {
     if (page === "fav") this.renderFavPage();
     if (page === "history") this.renderHistory();
     window.scrollTo(0, 0);
+    if (this.tvActive) this.tvOnPageChange();
   },
 
   // 系统返回键：页面全靠 JS 切换，WebView 历史栈始终为空，
@@ -2213,12 +2218,14 @@ var App = {
       '<button onclick="App.createFavFolderFromDialog()">新建</button>';
     body.appendChild(row);
     mask.classList.add("show");
+    if (this.tvActive) { this.tvFocusEl = null; this.tvFocusDefaultSoon(40); }
   },
 
   closeFavDialog: function () {
     var mask = document.getElementById("favMask");
     if (mask) mask.classList.remove("show");
     this._favDialog = null;
+    if (this.tvActive) { this.tvFocusEl = null; this.tvFocusDefaultSoon(70); }
   },
 
   createFavFolderFromDialog: function () {
@@ -2584,6 +2591,319 @@ var App = {
     document.getElementById("newLiveUrl").value = "";
     this.init(); this.renderSettings(); toast("已添加");
   }
+};
+
+// ================= 大屏横屏 / TV 遥控器焦点导航 =================
+// 仅在 bigscreen 横屏版启用（原生 LeTVBridge.isBigScreen() 返回 true）。
+// 原生层把遥控器方向键 / 确定键 / 媒体键转发到 App.tvKey(action)；
+// 这里维护一个可视焦点环：方向键按几何距离移动高亮，确定键触发点击，
+// 聚焦视频时左右快退/快进、确定键播放/暂停；原生全屏时直接作为播放控制。
+App.tvActive = false;
+App.tvFocusEl = null;
+
+App.tvInit = function () {
+  if (this.tvActive) return;   // init 可能被重复调用（增删源后），焦点引擎只初始化一次
+  var b = bridge();
+  var big = false;
+  if (b && typeof b.isBigScreen === "function") {
+    try { big = !!b.isBigScreen(); } catch (e) {}
+  }
+  if (!big) return;
+  this.tvActive = true;
+  document.documentElement.classList.add("bigscreen");
+  var self = this;
+  // 兜底：实体键盘事件若未被原生拦截时也走同一焦点引擎（TV 主路径为原生 dispatchKeyEvent）
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return; // 输入框交给输入法
+    var map = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 179: "playpause" };
+    var act = map[e.keyCode];
+    if (!act) return;
+    e.preventDefault();
+    self.tvKey(act);
+  }, false);
+  this.tvFocusDefaultSoon(120);
+};
+
+// 遥控器按键统一入口：方向 → 移动焦点；确定 → 点击；媒体键 → 播放控制
+App.tvKey = function (action) {
+  if (!this.tvActive || !action) return;
+  var br = bridge();
+  var fs = false;
+  try { fs = !!(br && typeof br.isFullscreen === "function" && br.isFullscreen()); } catch (e) {}
+  if (fs) {
+    // 原生全屏（customView 覆盖 WebView）：方向键与确定键都转为播放控制
+    if (action === "ok" || action === "playpause") { this.tvTogglePlay(); return; }
+    if (action === "play") { this.tvSetPlaying(true); return; }
+    if (action === "pause") { this.tvSetPlaying(false); return; }
+    if (action === "left" || action === "rewind") { this.tvSeek(-10); return; }
+    if (action === "right" || action === "forward") { this.tvSeek(10); return; }
+    if (action === "next") { this.tvAdjacent(1); return; }
+    if (action === "prev") { this.tvAdjacent(-1); return; }
+    return;
+  }
+  if (action === "playpause") { this.tvTogglePlay(); return; }
+  if (action === "play") { this.tvSetPlaying(true); return; }
+  if (action === "pause") { this.tvSetPlaying(false); return; }
+  if (action === "rewind") { this.tvSeek(-10); return; }
+  if (action === "forward") { this.tvSeek(10); return; }
+  if (action === "next") { this.tvAdjacent(1); return; }
+  if (action === "prev") { this.tvAdjacent(-1); return; }
+  if (!this.tvFocusEl || !this.tvIsFocusable(this.tvFocusEl)) {
+    // 首次按键或焦点失效：先显示默认焦点，不误触发操作
+    this.tvFocusFirst();
+    return;
+  }
+  if (action === "ok") { this.tvClick(this.tvFocusEl); return; }
+  if (action === "left" || action === "right" || action === "up" || action === "down") {
+    // 聚焦视频：左右快退/快进 10 秒，上下移出到其它可选元素
+    if (this.tvFocusEl.tagName === "VIDEO" && (action === "left" || action === "right")) {
+      this.tvSeek(action === "left" ? -10 : 10);
+      return;
+    }
+    this.tvMove(action);
+  }
+};
+
+App.tvVideo = function () {
+  if (this.page === "live") return document.getElementById("livePlayer");
+  if (this.page === "detail") return document.getElementById("player");
+  return this.activeVideo();
+};
+App.tvSetPlaying = function (play) {
+  var v = this.tvVideo();
+  if (!v) return;
+  try {
+    if (play) {
+      var p = v.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } else {
+      v.pause();
+    }
+  } catch (e) {}
+};
+App.tvTogglePlay = function () {
+  var v = this.tvVideo();
+  if (!v) return;
+  this.tvSetPlaying(!!v.paused);
+};
+App.tvSeek = function (delta) {
+  var v = this.tvVideo();
+  if (!v) return;
+  if (!isFinite(v.duration)) { toast("当前播放不支持快进/快退"); return; }
+  try {
+    var t = Math.max(0, Math.min(v.duration, (v.currentTime || 0) + delta));
+    v.currentTime = t;
+    toast((delta < 0 ? "快退 " : "快进 ") + Math.abs(delta) + " 秒");
+  } catch (e) {}
+};
+App.tvAdjacent = function (delta) {
+  if (this.page !== "live" && this.page !== "detail") return;
+  if (!this.tvVideo()) return;
+  this.playAdjacent(delta);
+};
+
+App.tvClick = function (el) {
+  if (!el) return;
+  if (el.tagName === "VIDEO") { this.tvTogglePlay(); return; }
+  if (el.tagName === "INPUT") { try { el.focus(); } catch (e) {} return; }
+  try { el.click(); } catch (e) {}
+  var self = this;
+  setTimeout(function () { if (self.tvActive) self.tvEnsureFocus(); }, 100);
+};
+
+// 大屏版播放器「全屏」按钮：先请原生注入合成手势建立 User Activation，再回调 tvFullscreenNow
+App.tvRequestFullscreen = function () {
+  var b = bridge();
+  if (b && typeof b.enterTvFullscreen === "function") {
+    try { b.enterTvFullscreen(); return; } catch (e) {}
+  }
+  this.tvFullscreenNow();
+};
+
+// 对当前播放视频发起全屏请求。webkitEnterFullscreen 起播缓冲期常抛错，
+// 故有限次退避重试，直到原生 isFullscreen() 报告已进入全屏（或播放被切页停止）。
+App.tvFullscreenNow = function () {
+  if (this.isInFullscreen()) return true;
+  var self = this, tries = 0;
+  var tryEnter = function () {
+    if (self.isInFullscreen()) return true;
+    if (self.page !== "detail" && self.page !== "live") return false;   // 已切页，放弃
+    var v = self.tvVideo();
+    if (!v) return false;
+    if (tries === 0 && !(v.currentSrc || v.src)) { toast("请先播放影片再进入全屏"); return false; }
+    try {
+      if (typeof v.webkitEnterFullscreen === "function") {
+        v.webkitEnterFullscreen();
+      } else if (typeof v.requestFullscreen === "function") {
+        var p = v.requestFullscreen();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } else if (typeof v.webkitRequestFullscreen === "function") {
+        v.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+    tries++;
+    if (tries < 8) setTimeout(tryEnter, 180 + tries * 70);
+    return true;
+  };
+  return tryEnter();
+};
+
+App.tvModal = function () {
+  var m = document.querySelector(".disclaimer-mask.show");
+  if (m) return m;
+  m = document.querySelector(".fav-mask.show");
+  if (m) return m;
+  return null;
+};
+
+App.tvIn = function (el, id) {
+  var box = document.getElementById(id);
+  return !!(box && el && box.contains(el));
+};
+
+// 收集当前可聚焦元素：弹窗打开时只在弹窗内导航；否则为侧边导航 + 当前页面内容
+App.tvFocusables = function () {
+  var modal = this.tvModal();
+  var list, out = [], i, el, r;
+  if (modal) {
+    list = modal.querySelectorAll("button, input, .fav-option");
+  } else {
+    list = document.querySelectorAll(
+      "#tabbar .tab, #topbar .brand, .page.active button, .page.active input, " +
+      ".page.active video, .page.active .card, .page.active .hot-tab, " +
+      ".page.active .fav-folder, .page.active .play-mode-item, " +
+      ".page.active .fav-live-row, .page.active .history-row");
+  }
+  for (i = 0; i < list.length; i++) {
+    el = list[i];
+    if (!el.getClientRects || el.getClientRects().length === 0) continue;
+    r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    out.push(el);
+  }
+  return out;
+};
+
+App.tvIsFocusable = function (el) {
+  if (!el || !el.getClientRects || el.getClientRects().length === 0) return false;
+  var modal = this.tvModal();
+  if (modal) {
+    if (!modal.contains(el)) return false;
+  } else {
+    var dm = document.getElementById("disclaimerMask");
+    var fm = document.getElementById("favMask");
+    if (dm && dm.contains(el)) return false;
+    if (fm && fm.contains(el)) return false;
+  }
+  var r = el.getBoundingClientRect();
+  return r.width >= 2 && r.height >= 2;
+};
+
+App.tvSetFocus = function (el, silent) {
+  if (!el) return;
+  var hosts = document.querySelectorAll(".tv-focus-host");
+  for (var h = 0; h < hosts.length; h++) hosts[h].classList.remove("tv-focus-host");
+  if (this.tvFocusEl && this.tvFocusEl.classList) this.tvFocusEl.classList.remove("tv-focus");
+  this.tvFocusEl = el;
+  el.classList.add("tv-focus");
+  // 视频元素自身无法描边：高亮其外层播放器容器
+  if (el.tagName === "VIDEO" && el.parentNode && el.parentNode.classList) {
+    el.parentNode.classList.add("tv-focus-host");
+  }
+  if (el.tagName === "INPUT") {
+    try { el.focus(); } catch (e) {}
+  } else if (document.activeElement && document.activeElement.tagName === "INPUT" && document.activeElement !== el) {
+    try { document.activeElement.blur(); } catch (e) {}
+  }
+  if (!silent && !this.tvIn(el, "tabbar")) {
+    var r = el.getBoundingClientRect();
+    if (r.top < 62 || r.bottom > window.innerHeight - 6 || r.left < 4 || r.right > window.innerWidth - 4) {
+      try { el.scrollIntoView({ block: "center", inline: "nearest" }); }
+      catch (e2) { try { el.scrollIntoView(); } catch (e3) {} }
+    }
+  }
+};
+
+// 按几何位置寻找方向上最近的元素：主轴距离 + 副轴偏差加权，优先同行/同列
+App.tvMove = function (dir) {
+  var cur = this.tvFocusEl;
+  if (!cur) { this.tvFocusFirst(); return; }
+  var cr = cur.getBoundingClientRect();
+  var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+  var items = this.tvFocusables();
+  var best = null, bestScore = Infinity;
+  for (var i = 0; i < items.length; i++) {
+    var el = items[i];
+    if (el === cur) continue;
+    if (cur.contains && cur.contains(el)) continue;         // 不进入当前卡片内部
+    if (el.contains && el.contains(cur)) continue;          // 不跳回当前元素的父级
+    var r = el.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var dx = x - ccx, dy = y - ccy;
+    var main, sub;
+    if (dir === "right") { if (dx <= 4) continue; main = dx; sub = Math.abs(dy); }
+    else if (dir === "left") { if (dx >= -4) continue; main = -dx; sub = Math.abs(dy); }
+    else if (dir === "down") { if (dy <= 4) continue; main = dy; sub = Math.abs(dx); }
+    else { if (dy >= -4) continue; main = -dy; sub = Math.abs(dx); }
+    var score = main + sub * 2.4;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (best) { this.tvSetFocus(best); return; }
+  // 页面上方无候选时，回到当前侧边导航项（方便重新进入页面）
+  if (dir === "up" && !this.tvIn(cur, "tabbar")) {
+    var tab = document.querySelector("#tabbar .tab.active");
+    if (tab) this.tvSetFocus(tab);
+  }
+};
+
+App.tvDefaultFocus = function () {
+  var modal = this.tvModal();
+  if (modal) return modal.querySelector("button, input, .fav-option");
+  var p = this.page;
+  if (p === "home") return document.getElementById("searchBtn") || document.querySelector("#tabbar .tab.active");
+  if (p === "detail") return document.getElementById("player") || document.querySelector("#page-detail .back-btn");
+  if (p === "live") {
+    var ch = document.querySelector("#channelList button.active") || document.querySelector("#channelList button");
+    return ch || document.getElementById("liveFilter");
+  }
+  if (p === "fav") return document.querySelector("#page-fav .fav-tab.active") || document.querySelector("#favGrid .card");
+  if (p === "history") return document.querySelector("#page-history .fav-tab.active") || document.querySelector("#historyGrid .history-row");
+  if (p === "settings") return document.querySelector("#playModeList .play-mode-item.active") || document.querySelector("#playModeList .play-mode-item");
+  return document.querySelector("#tabbar .tab.active") || this.tvFocusables()[0];
+};
+
+App.tvFocusFirst = function () {
+  var el = this.tvDefaultFocus() || this.tvFocusables()[0];
+  if (el) this.tvSetFocus(el);
+};
+
+App.tvEnsureFocus = function () {
+  if (!this.tvActive) return;
+  if (this.tvFocusEl && this.tvIsFocusable(this.tvFocusEl)) return;
+  this.tvFocusFirst();
+};
+
+App.tvFocusDefaultSoon = function (delay) {
+  var self = this;
+  setTimeout(function () {
+    if (!self.tvActive) return;
+    if (self.tvFocusEl && self.tvIsFocusable(self.tvFocusEl)) return;
+    var def = self.tvDefaultFocus();
+    if (def) self.tvSetFocus(def, true);
+  }, delay || 100);
+};
+
+// 页面切换后：焦点在侧边栏/顶部栏则保留（用户从导航切换），否则聚焦新页面的默认项
+App.tvOnPageChange = function () {
+  var self = this;
+  setTimeout(function () {
+    if (!self.tvActive) return;
+    var cur = self.tvFocusEl;
+    if (cur && self.tvIsFocusable(cur) && (self.tvIn(cur, "tabbar") || cur.id === "topbar" || (cur.parentNode && cur.parentNode.id === "topbar"))) return;
+    var def = self.tvDefaultFocus();
+    if (def) self.tvSetFocus(def);
+  }, 90);
 };
 
 // ---------- 工具 ----------
