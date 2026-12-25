@@ -7,10 +7,10 @@
 [![Version](https://img.shields.io/badge/version-V4.2-e5484d?style=flat-square)](https://github.com/bandunrourou/LeTV/releases)
 [![Android](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/bandunrourou/LeTV/releases)
 [![Phone](https://img.shields.io/badge/手机版-V4.1-4c6ef5?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/tag/V4.1)
-[![TV](https://img.shields.io/badge/平板%2FTV版-V4.2-2f9e44?style=flat-square)](https://github.com/bandunrourou/LeTV/blob/main/LeTV4.2-TV.apk)
+[![TV](https://img.shields.io/badge/平板%2FTV版-V4.2-2f9e44?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk)
 [![Purpose](https://img.shields.io/badge/用途-学习研究-868e96?style=flat-square)](#免责声明)
 
-[下载横屏版 V4.2](https://github.com/bandunrourou/LeTV/blob/main/LeTV4.2-TV.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
+[下载横屏版 V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | [`LeTV4.2-TV.apk`](https://github.com/bandunrourou/LeTV/blob/main/LeTV4.2-TV.apk)（336,622 字节，约 329 KB） |
+| 安装包 | [`LeTV4.2-TV.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk)（336,622 字节，约 329 KB） |
 | 版本 | V4.2（versionCode 40） |
 | 应用名 | LeTV for tablet/TV |
 | 包名 | `com.letv.webview.tv`（独立包名，可与手机版共存） |
