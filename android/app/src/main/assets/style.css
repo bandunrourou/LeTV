@@ -17,6 +17,8 @@ body { padding-bottom: 60px; }
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
 #tabbar .tab span { font-size:20px; }
 #tabbar .tab.active { color:#ff4757; }
+/* 大屏版侧栏右下角品牌位：手机竖屏不显示 */
+.rail-brand { display:none; }
 
 /* 安卓 WebView 兼容：部分机型 flex 行内的 <button> 不会拉伸到 input 高度，
    会塌成一行文字高、点击热区极小；统一去除原生外观并给显式最小高度/点击热区。 */
@@ -68,6 +70,8 @@ button { -webkit-appearance:none; appearance:none; touch-action:manipulation; }
 .player-wrap video, .live-player-wrap video { width:100%; aspect-ratio:16/9; display:block; background:#000; }
 .player-hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   color:#5a5a6a; font-size:14px; pointer-events:none; }
+/* 大屏版直播播放器左上角频道名：手机竖屏不显示 */
+.live-channel-name { display:none; }
 
 .episode-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
 .episode-tabs button { background:#1c1c26; border:1px solid #2d2d3a; color:#a8a8b8; border-radius:6px;
@@ -185,14 +189,14 @@ html.bigscreen .player-fs-btn { display:inline-flex; align-items:center; justify
   color:#fff; font-size:15px; letter-spacing:1px; cursor:pointer; }
 html.bigscreen .player-fs-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
   box-shadow:0 0 0 5px rgba(255,71,87,.25); background:rgba(0,0,0,.72); }
-/* 大屏版直播播放器「软解」按钮：仅 bigscreen 版显示（内置 libVLC 软解码兜底），位于「全屏」左侧。
-   手机版不显示、也不含软解模块。 */
+/* 直播播放器「软解」按钮：仅内置 libVLC 的大屏版（4.3 电视版）显示，位于「全屏」左侧。
+   手机版与 4.2 平板版不显示、也不含软解模块（由 softSupported() 添加 soft-capable 类）。 */
 .player-soft-btn { display:none; }
-html.bigscreen .player-soft-btn { display:inline-flex; align-items:center; justify-content:center;
+html.bigscreen.soft-capable .player-soft-btn { display:inline-flex; align-items:center; justify-content:center;
   position:absolute; top:10px; right:134px; z-index:6; height:40px; padding:0 18px;
   border:1px solid rgba(255,255,255,.45); border-radius:20px; background:rgba(0,0,0,.52);
   color:#fff; font-size:15px; letter-spacing:1px; cursor:pointer; }
-html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
+html.bigscreen.soft-capable .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
   box-shadow:0 0 0 5px rgba(255,71,87,.25); background:rgba(0,0,0,.72); }
 
 .fav-tabs { display:flex; gap:8px; margin-bottom:12px; }
@@ -266,19 +270,19 @@ html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-of
 @media (min-width: 800px) and (orientation: landscape) {
   body { padding:0 0 0 96px; }
 
-  /* 顶部栏：让位左侧导航；设置入口已在侧边栏中 */
-  #topbar { height:58px; padding:0 26px; }
-  #topbar .brand { font-size:20px; gap:10px; }
-  #topbar .logo { font-size:23px; }
-  #topbar .top-actions { display:none; }
+  /* 顶部栏整体隐藏：LeTV logo 与文字移至左侧栏最右下角，释放原来占据的一行空间 */
+  #topbar { display:none; }
 
-  /* 左侧竖向导航栏 */
+  /* 左侧竖向导航栏 + 底部右下角品牌位 */
   #tabbar { top:0; bottom:0; left:0; right:auto; width:96px; height:auto;
     flex-direction:column; justify-content:flex-start; gap:6px;
-    padding:10px 8px; border-top:none; border-right:1px solid #262633; background:#12121a; }
+    padding:10px 8px 8px; border-top:none; border-right:1px solid #262633; background:#12121a; }
   #tabbar .tab { flex:0 0 auto; width:100%; height:84px; border-radius:12px; font-size:13px; gap:4px; }
   #tabbar .tab span { font-size:26px; }
   #tabbar .tab.active { background:rgba(255,71,87,.14); }
+  #tabbar .rail-brand { display:flex; align-items:center; justify-content:flex-end; gap:5px;
+    margin-top:auto; padding:0 4px 2px 0; font-size:12px; font-weight:700; color:#c9c9d6; cursor:pointer; }
+  #tabbar .rail-brand .logo { color:#ff4757; font-size:13px; }
 
   .page { padding:16px 26px 28px; max-width:1560px; margin:0 auto; }
 
@@ -301,8 +305,8 @@ html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-of
   .card .poster .ph { font-size:38px; }
   .load-more button { padding:12px 40px; font-size:15px; min-height:46px; }
 
-  /* 详情 / 播放页：左列播放器，右列剧集 */
-  #page-detail.active { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(280px,1fr);
+  /* 详情 / 播放页：左列播放器，右列窄幅来源与单行分集 */
+  #page-detail.active { display:grid; grid-template-columns:minmax(0,1fr) 240px;
     grid-template-rows:auto auto auto; column-gap:22px; align-items:start; }
   #page-detail .back-btn { grid-column:1; grid-row:1; justify-self:start; padding:2px 0 8px; font-size:16px; }
   #page-detail #detailInfo { grid-column:1; grid-row:2; }
@@ -310,26 +314,38 @@ html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-of
   #page-detail .detail-head .desc { font-size:13px; max-height:3.1em; overflow:hidden; margin-bottom:8px; }
   #page-detail .detail-head .tags { margin-bottom:8px; }
   #page-detail .player-wrap { grid-column:1; grid-row:3; margin-bottom:0; border-radius:12px; }
-  #page-detail .player-wrap video { max-height:calc(100vh - 250px); object-fit:contain; }
+  #page-detail .player-wrap video { max-height:calc(100vh - 192px); object-fit:contain; }
   #page-detail #episodeTabs { grid-column:2; grid-row:1 / span 2; align-content:start;
-    max-height:126px; overflow-y:auto; margin-bottom:0; padding-top:4px; }
-  #page-detail #episodeList { grid-column:2; grid-row:3; max-height:calc(100vh - 196px);
-    overflow-y:auto; align-content:start; grid-template-columns:repeat(auto-fill,minmax(74px,1fr));
-    gap:8px; padding-right:4px; }
-  #page-detail .episode-tabs button { padding:8px 13px; font-size:14px; }
-  #page-detail .episode-list button { padding:11px 0; font-size:14px; }
+    gap:6px; max-height:88px; overflow-y:auto; margin-bottom:0; padding-top:4px; }
+  #page-detail #episodeList { grid-column:2; grid-row:3; display:flex; flex-wrap:nowrap;
+    gap:6px; max-width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
+  #page-detail .episode-tabs button { padding:5px 9px; font-size:12px; border-radius:5px; }
+  #page-detail .episode-list button { flex:0 0 auto; min-width:44px; padding:7px 10px;
+    font-size:13px; white-space:nowrap; }
   .player-fav-star { width:36px; height:36px; line-height:34px; font-size:24px; top:10px; right:10px; }
 
-  /* 直播页：左侧播放器吸顶，右侧多列频道列表 */
+  /* 直播页：播放器左上角显示频道名，右侧窄幅单列频道列表；
+     隐藏测速图例，仅保留频道左侧绿 / 黄 / 红点标记 */
   #page-live { padding-bottom:18px; }
-  #liveLayout { display:grid; grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);
+  #speedLegend { display:none; }
+  .live-channel-name { display:block; position:absolute; top:12px; left:14px; z-index:5;
+    max-width:calc(100% - 236px); padding:6px 12px; border-radius:8px;
+    background:rgba(0,0,0,.58); color:#fff; font-size:16px; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  #liveLayout { display:grid; grid-template-columns:minmax(0,1fr) 240px;
     gap:18px; align-items:start; }
-  .live-layout .live-player-wrap { position:sticky; top:74px; margin-bottom:0; border-radius:12px; }
-  .live-player-wrap video { max-height:calc(100vh - 200px); object-fit:contain; }
-  .channel-list { max-height:calc(100vh - 186px); overflow-y:auto;
-    grid-template-columns:repeat(auto-fill,minmax(134px,1fr)); gap:9px; padding-right:4px; }
-  .channel-list button { padding:12px 22px 12px 9px; font-size:14px; border-radius:8px; }
-  .speed-legend { font-size:12px; margin-bottom:12px; }
+  .live-layout .live-player-wrap { position:sticky; top:14px; margin-bottom:0; border-radius:12px; }
+  .live-player-wrap video { max-height:calc(100vh - 140px); object-fit:contain; }
+  .channel-list { display:flex; flex-direction:column; gap:6px;
+    max-height:calc(100vh - 120px); overflow-y:auto; padding-right:4px; }
+  .channel-list button { flex:0 0 auto; width:100%; padding:8px 26px 8px 10px;
+    font-size:13px; border-radius:7px; }
+  .channel-list button .speed-dot { width:9px; height:9px; margin-right:7px; }
+  /* 只保留左侧彩色圆点，去掉原测速边框色条 */
+  .channel-list button:not(.active).speed-fast,
+  .channel-list button:not(.active).speed-slow,
+  .channel-list button:not(.active).speed-very-slow { border-left-color:#2d2d3a; padding-left:10px; }
+  .channel-list button.live-more { width:100%; padding:9px; font-size:12px; }
 
   /* 收藏 / 历史 */
   #page-fav .fav-tabs, #page-history .fav-tabs { max-width:480px; }
@@ -369,5 +385,5 @@ html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-of
 /* 更大尺寸电视 / 平板：进一步提高卡片与频道密度 */
 @media (min-width: 1200px) and (orientation: landscape) {
   .grid { grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); }
-  .channel-list { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+  #liveLayout { grid-template-columns:minmax(0,1fr) 260px; }
 }

@@ -10,9 +10,9 @@ android {
         applicationId "com.letv.webview"
         minSdk 21
         targetSdk 34
-        versionCode 41
-        versionName "4.3"
-        // mobile：竖屏手机版（默认）；bigscreen：平板 / TV 横屏版
+        versionCode 39
+        versionName "4.1"
+        // 各 flavor 独立指定版本与方向：mobile 竖屏；tablet / television 横屏
         manifestPlaceholders = [screenOrientation: "portrait"]
     }
 
@@ -20,17 +20,41 @@ android {
     productFlavors {
         mobile {
             dimension "screen"
+            // 手机版：V4.1，竖屏、零第三方依赖、保留投屏
             applicationId "com.letv.webview"
+            versionCode 39
+            versionName "4.1"
         }
-        bigscreen {
+        tablet {
             dimension "screen"
-            // 独立包名，可与手机版共存；应用名为 LeTV for tablet/TV
-            applicationId "com.letv.webview.tv"
+            // 4.2 平板版：LeTV for tablet，横屏、不内置 libVLC 解码、保留投屏
+            applicationId "com.letv.webview.tablet"
+            versionCode 40
+            versionName "4.2"
             manifestPlaceholders = [screenOrientation: "sensorLandscape"]
-            // 内置软解（libVLC）只需要 ARM：电视盒子 / 平板均为 armv7 或 arm64，裁掉 x86 减小体积
+        }
+        television {
+            dimension "screen"
+            // 4.3 电视版：LeTV for television，横屏、内置 libVLC 软解、去掉投屏功能与显示
+            applicationId "com.letv.webview.tv"
+            versionCode 41
+            versionName "4.3"
+            manifestPlaceholders = [screenOrientation: "sensorLandscape"]
+            // 内置软解（libVLC）只需要 ARM：电视盒子均为 armv7 或 arm64，裁掉 x86 减小体积
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a"
             }
+        }
+    }
+
+    // 投屏实现（DlnaCaster / LocalProxyServer）仅编译进手机版与平板版；
+    // 电视版使用 src/television/java 下的空桩，不打包任何 SSDP / SOAP / 本地代理代码。
+    sourceSets {
+        mobile {
+            java.srcDir 'src/cast/java'
+        }
+        tablet {
+            java.srcDir 'src/cast/java'
         }
     }
 
@@ -72,12 +96,12 @@ android {
 }
 
 dependencies {
-    // 手机版保持零第三方依赖（APK 仍 < 400 KB）
-    // 平板 / TV 横屏版内置 libVLC 软解模块（FFmpeg avcodec），解决部分电视 WebView 无法解码
+    // 手机版与 4.2 平板版保持零第三方依赖（APK 仍 < 400 KB）
+    // 仅 4.3 电视版内置 libVLC 软解模块（FFmpeg avcodec），解决部分电视 WebView 无法解码
     // m3u8 / TS 直播源（缺硬件解码器、MSE 不完整、m3u8 变体不兼容）的问题
     // 内置 libVLC 3.7.0（LGPLv2.1）：AAR 随仓库放在 app/libs/libvlc-all-3.7.0-arm.aar，
     // 经 settings.gradle 的 flatDir 本地解析，不访问 Maven，离线即可完整构建。
     // 该 AAR 取自 Maven Central 官方 libvlc-all-3.7.0.aar，仅裁剪掉 x86 / x86_64 原生库（与上方 abiFilters 一致），
     // classes.jar、资源与清单保持上游原样。固定 3.7.0：最后一个不要求 compileSdk 36 的版本（构建链 AGP 8.5 / SDK 34）。
-    bigscreenImplementation(name: 'libvlc-all-3.7.0-arm', ext: 'aar')
+    televisionImplementation(name: 'libvlc-all-3.7.0-arm', ext: 'aar')
 }

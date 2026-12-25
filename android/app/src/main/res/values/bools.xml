@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 手机版：竖屏 + 旋转自动全屏；横屏大屏版由 bigscreen flavor 覆盖为 true -->
+    <!-- 手机版：竖屏 + 旋转自动全屏；横屏大屏版由 tablet / television flavor 覆盖为 true -->
     <bool name="bigscreen">false</bool>
+    <!-- 投屏开关：手机版与平板版开启；television flavor 覆盖为 false -->
+    <bool name="castEnabled">true</bool>
 </resources>

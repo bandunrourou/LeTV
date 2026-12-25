@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.3 电视版：横屏大屏布局 + 内置 libVLC 软解；无投屏 -->
+    <bool name="bigscreen">true</bool>
+    <bool name="castEnabled">false</bool>
+</resources>

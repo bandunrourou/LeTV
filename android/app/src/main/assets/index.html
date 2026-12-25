@@ -27,6 +27,10 @@
   <button class="tab" data-tab="fav" onclick="App.go('fav')"><span>☆</span>收藏</button>
   <button class="tab" data-tab="history" onclick="App.go('history')"><span>◷</span>历史</button>
   <button class="tab" data-tab="settings" onclick="App.go('settings')"><span>⚙</span>设置</button>
+  <!-- 大屏版：LeTV 文字与 logo 移到左侧栏最右下角，释放顶部栏一行空间 -->
+  <div class="rail-brand" onclick="App.go('home')" title="LeTV">
+    <span class="logo">▶</span><span>LeTV</span>
+  </div>
 </nav>
 
 <!-- ============ 首页/搜索 ============ -->
@@ -77,6 +81,7 @@
   <div id="liveLayout" class="live-layout">
     <div class="live-player-wrap">
       <video id="livePlayer" controls playsinline webkit-playsinline></video>
+      <div id="liveChannelName" class="live-channel-name">选择频道开始播放</div>
       <div id="livePlayerHint" class="player-hint">选择频道开始播放</div>
       <button id="liveSoftBtn" class="player-soft-btn" onclick="App.startSoftPlay()">软解</button>
       <button id="liveFsBtn" class="player-fs-btn" onclick="App.tvRequestFullscreen()">全屏</button>

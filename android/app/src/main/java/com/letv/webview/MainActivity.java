@@ -132,17 +132,22 @@ public class MainActivity extends Activity {
 
     private static final String PREF = "letv_pref";
 
-    // 平板 / TV 横屏版（bigscreen flavor）：Activity 固定横屏，不参与手机端的
+    // 平板 / TV 横屏版（tablet / television flavor）：Activity 固定横屏，不参与手机端的
     // 加速度姿态自动全屏，改为启用左侧导航 / 宽屏布局 / 遥控器方向键焦点导航。
     private boolean bigScreen = false;
 
-    // 大屏版内置软解层（bigscreen flavor 基于 libVLC；mobile flavor 为空实现桩）
+    // 投屏开关（castEnabled）：4.3 电视版为 false，彻底关闭投屏入口、弹窗与本地代理；
+    // 手机版与 4.2 平板版为 true。
+    private boolean castEnabled = true;
+
+    // 内置软解层（仅 television flavor 基于 libVLC；mobile / tablet 为空实现桩）
     private SoftDecoder softDecoder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         bigScreen = getResources().getBoolean(R.bool.bigscreen);
+        castEnabled = getResources().getBoolean(R.bool.castEnabled);
         root = new FrameLayout(this);
         setContentView(root);
 
@@ -210,10 +215,12 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl("file:///android_asset/index.html");
-        caster = new DlnaCaster(this);
-        proxy = new LocalProxyServer(this);
+        if (castEnabled) {
+            caster = new DlnaCaster(this);
+            proxy = new LocalProxyServer(this);
+        }
 
-        // 内置软解层（仅 bigscreen 版有实现）：覆盖在 WebView 之上播放直播，退出 / 切台回调前端
+        // 内置软解层（仅 television 版有实现）：覆盖在 WebView 之上播放直播，退出 / 切台回调前端
         softDecoder = new SoftDecoder(this, root, new SoftDecoder.Host() {
             @Override public void onSoftExit() {
                 if (webView != null) {
@@ -368,6 +375,7 @@ public class MainActivity extends Activity {
 
     /** 关闭投屏相关的弹窗，避免退出全屏后弹窗残留 */
     private void dismissCastDialogs() {
+        if (!castEnabled) return;
         if (castProgress != null) {
             try { if (castProgress.isShowing()) castProgress.dismiss(); } catch (Exception ignored) {}
             castProgress = null;
@@ -380,6 +388,7 @@ public class MainActivity extends Activity {
 
     /** 停止投屏（退出全屏、切后台或退出应用时调用） */
     private void stopCast() {
+        if (!castEnabled) return;
         dismissCastDialogs();
         if (caster != null && castDevice != null) {
             caster.stop(castDevice);
@@ -391,7 +400,7 @@ public class MainActivity extends Activity {
 
     /** 全屏右上角「投屏」：弹出方式选择，DLNA 只是其中一种，不再单一依赖它 */
     private void showCastDialog() {
-        if (isFinishing() || isDestroyed()) return;
+        if (!castEnabled || isFinishing() || isDestroyed()) return;
         dismissCastDialogs();
         final CharSequence[] items = {
                 "① 分享给投屏 App（微信/浏览器/乐播等）",
@@ -967,28 +976,30 @@ public class MainActivity extends Activity {
         SwipeWrapper wrapper = new SwipeWrapper(this);
         wrapper.addView(view, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // 全屏播放器上的投屏入口：小巧半透明、贴近角落，尽量不遮挡画面
-        castButton = new Button(this);
-        castButton.setText("投屏");
-        castButton.setTextColor(Color.argb(220, 255, 255, 255));
-        castButton.setBackgroundColor(Color.argb(85, 0, 0, 0));
-        castButton.setTextSize(11f);
-        castButton.setPadding(dp(6), dp(2), dp(6), dp(2));
-        castButton.setMinWidth(0);
-        castButton.setMinHeight(0);
-        castButton.setMinimumWidth(0);
-        castButton.setMinimumHeight(0);
-        FrameLayout.LayoutParams castLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.START);
-        castLp.setMargins(dp(6), dp(6), 0, 0);
-        wrapper.addView(castButton, castLp);
-        castButton.bringToFront();
-        // 大屏版遥控器场景：投屏按钮不参与焦点导航（仍可触摸点击）
-        if (bigScreen) castButton.setFocusable(false);
-        castButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { showCastDialog(); }
-        });
+        // 全屏播放器上的投屏入口：仅手机版与平板版显示；电视版彻底去掉该按钮与显示
+        if (castEnabled) {
+            castButton = new Button(this);
+            castButton.setText("投屏");
+            castButton.setTextColor(Color.argb(220, 255, 255, 255));
+            castButton.setBackgroundColor(Color.argb(85, 0, 0, 0));
+            castButton.setTextSize(11f);
+            castButton.setPadding(dp(6), dp(2), dp(6), dp(2));
+            castButton.setMinWidth(0);
+            castButton.setMinHeight(0);
+            castButton.setMinimumWidth(0);
+            castButton.setMinimumHeight(0);
+            FrameLayout.LayoutParams castLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.START);
+            castLp.setMargins(dp(6), dp(6), 0, 0);
+            wrapper.addView(castButton, castLp);
+            castButton.bringToFront();
+            // 平板横屏版遥控器场景：投屏按钮不参与焦点导航（仍可触摸点击）
+            if (bigScreen) castButton.setFocusable(false);
+            castButton.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showCastDialog(); }
+            });
+        }
 
         // 右上角旋转锁定按钮：抽象锁形、尽量小，点击切换锁定/非锁定。
         // 大屏横屏版固定横屏、无旋转自动切换，不显示该按钮。

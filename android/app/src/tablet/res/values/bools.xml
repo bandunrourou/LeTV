@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.2 平板版：横屏大屏布局 + 保留投屏；无内置软解 -->
+    <bool name="bigscreen">true</bool>
+    <bool name="castEnabled">true</bool>
+</resources>

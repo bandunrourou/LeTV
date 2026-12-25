@@ -1348,6 +1348,7 @@ var App = {
     if (cur >= 0 && next === cur) return false;
     var ch = list[next];
     this.currentLive = ch;
+    this.updateLiveChannelName();
     var chUrl = ch.u || ch.url;
     var box = document.getElementById("channelList");
     if (box) box.querySelectorAll("button[data-url]").forEach(function (b) {
@@ -1828,6 +1829,16 @@ var App = {
     this.loadAllLive(true);
   },
 
+  // 大屏版直播播放器左上角显示当前频道名（手机竖屏样式隐藏，不占用画面）
+  updateLiveChannelName: function () {
+    var el = document.getElementById("liveChannelName");
+    if (!el) return;
+    var ch = this.currentLive;
+    var name = ch ? (ch.t || ch.title || "频道") : "选择频道开始播放";
+    el.textContent = name;
+    el.title = name;
+  },
+
   renderChannels: function () {
     // 兜底：列表有数据但索引缺失时补建（如从旧缓存直接恢复的路径）
     if (this.liveChannels.length && !Object.keys(this._liveIndex).length) this._rebuildLiveIndex();
@@ -1902,6 +1913,7 @@ var App = {
     box.innerHTML = "";
     box.appendChild(frag);
     this._liveBtnIndex = btnIndex;
+    this.updateLiveChannelName();
   },
 
   // 增量更新单个频道的测速颜色标记：不再重建整份列表，避免播放/滚动中被打断
@@ -2638,6 +2650,8 @@ App.tvInit = function () {
   if (!big) return;
   this.tvActive = true;
   document.documentElement.classList.add("bigscreen");
+  // 仅内置 libVLC 软解的 4.3 电视版显示「软解」按钮；4.2 平板版不内置解码，不显示该入口
+  if (this.softSupported()) document.documentElement.classList.add("soft-capable");
   var self = this;
   // 兜底：实体键盘事件若未被原生拦截时也走同一焦点引擎（TV 主路径为原生 dispatchKeyEvent）
   document.addEventListener("keydown", function (e) {
@@ -3013,6 +3027,7 @@ App.onSoftNav = function (delta) {
   var chUrl = ch.u || ch.url;
   var title = ch.t || ch.title || "频道";
   this.currentLive = ch;
+  this.updateLiveChannelName();
   this.currentPlayUrl = chUrl;
   var box = document.getElementById("channelList");
   if (box) {
