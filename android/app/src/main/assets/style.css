@@ -185,6 +185,15 @@ html.bigscreen .player-fs-btn { display:inline-flex; align-items:center; justify
   color:#fff; font-size:15px; letter-spacing:1px; cursor:pointer; }
 html.bigscreen .player-fs-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
   box-shadow:0 0 0 5px rgba(255,71,87,.25); background:rgba(0,0,0,.72); }
+/* 大屏版直播播放器「软解」按钮：仅 bigscreen 版显示（内置 libVLC 软解码兜底），位于「全屏」左侧。
+   手机版不显示、也不含软解模块。 */
+.player-soft-btn { display:none; }
+html.bigscreen .player-soft-btn { display:inline-flex; align-items:center; justify-content:center;
+  position:absolute; top:10px; right:134px; z-index:6; height:40px; padding:0 18px;
+  border:1px solid rgba(255,255,255,.45); border-radius:20px; background:rgba(0,0,0,.52);
+  color:#fff; font-size:15px; letter-spacing:1px; cursor:pointer; }
+html.bigscreen .player-soft-btn.tv-focus { outline:3px solid #ff4757; outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(255,71,87,.25); background:rgba(0,0,0,.72); }
 
 .fav-tabs { display:flex; gap:8px; margin-bottom:12px; }
 .fav-tab { flex:1; background:#1c1c26; border:1px solid #2d2d3a; color:#a8a8b8; border-radius:8px;

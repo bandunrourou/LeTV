@@ -10,8 +10,8 @@ android {
         applicationId "com.letv.webview"
         minSdk 21
         targetSdk 34
-        versionCode 40
-        versionName "4.2"
+        versionCode 41
+        versionName "4.3"
         // mobile：竖屏手机版（默认）；bigscreen：平板 / TV 横屏版
         manifestPlaceholders = [screenOrientation: "portrait"]
     }
@@ -27,6 +27,10 @@ android {
             // 独立包名，可与手机版共存；应用名为 LeTV for tablet/TV
             applicationId "com.letv.webview.tv"
             manifestPlaceholders = [screenOrientation: "sensorLandscape"]
+            // 内置软解（libVLC）只需要 ARM：电视盒子 / 平板均为 armv7 或 arm64，裁掉 x86 减小体积
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a"
+            }
         }
     }
 
@@ -58,8 +62,22 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    packaging {
+        jniLibs {
+            // libVLC 的 .so 较大：压缩存储可让 APK 体积减半（安装时由系统解压），电视盒子存储足够
+            useLegacyPackaging true
+        }
+    }
 }
 
 dependencies {
-    // 只用系统 WebView，无第三方依赖，APK 体积小
+    // 手机版保持零第三方依赖（APK 仍 < 400 KB）
+    // 平板 / TV 横屏版内置 libVLC 软解模块（FFmpeg avcodec），解决部分电视 WebView 无法解码
+    // m3u8 / TS 直播源（缺硬件解码器、MSE 不完整、m3u8 变体不兼容）的问题
+    // 内置 libVLC 3.7.0（LGPLv2.1）：AAR 随仓库放在 app/libs/libvlc-all-3.7.0-arm.aar，
+    // 经 settings.gradle 的 flatDir 本地解析，不访问 Maven，离线即可完整构建。
+    // 该 AAR 取自 Maven Central 官方 libvlc-all-3.7.0.aar，仅裁剪掉 x86 / x86_64 原生库（与上方 abiFilters 一致），
+    // classes.jar、资源与清单保持上游原样。固定 3.7.0：最后一个不要求 compileSdk 36 的版本（构建链 AGP 8.5 / SDK 34）。
+    bigscreenImplementation(name: 'libvlc-all-3.7.0-arm', ext: 'aar')
 }

@@ -657,9 +657,19 @@ var App = {
     this.currentPlayUrl = "";
     clearTimeout(this._playTimer);
     this._stopNetWatch();
+    if (this.softActive) {
+      this.softActive = false;
+      this._softUrl = "";
+      var bs = bridge();
+      if (bs && typeof bs.softStop === "function") { try { bs.softStop(); } catch (e) {} }
+    }
     if (this._onPlaying && this._playingVideo) {
       try { this._playingVideo.removeEventListener("playing", this._onPlaying); } catch (e) {}
     }
+    if (this._onVideoError && this._playingVideo) {
+      try { this._playingVideo.removeEventListener("error", this._onVideoError); } catch (e) {}
+    }
+    this._onVideoError = null;
     this._onPlaying = null;
     this._playingVideo = null;
     if (this.hls) { try { this.hls.destroy(); } catch (e) {} this.hls = null; }
@@ -1416,6 +1426,10 @@ var App = {
     if (this._onPlaying && this._playingVideo) {
       try { this._playingVideo.removeEventListener("playing", this._onPlaying); } catch (e) {}
     }
+    if (this._onVideoError && this._playingVideo) {
+      try { this._playingVideo.removeEventListener("error", this._onVideoError); } catch (e) {}
+    }
+    this._onVideoError = null;
 
     function showHint(text) {
       if (!hint) return;
@@ -1442,6 +1456,8 @@ var App = {
     // 缓冲加大后起播可能略慢，判定窗口同步放宽，避免误杀慢源
     this._playTimer = setTimeout(function () {
       if (video.paused || video.readyState < 2) {
+        // 直播源在电视上 12 秒无响应：大屏版交给内置软解兜底（手机版无软解模块，直接提示）
+        if (hintId === "livePlayerHint" && !self.softActive && self.trySoftFallback(url)) return;
         showHint("⚠ 该频道无响应，换一个试试");
         try { video.pause(); } catch (e) {}
       }
@@ -1545,12 +1561,23 @@ var App = {
             }
           }
         }
+        // 重试与自动换线都失败：大屏版直播源交给内置软解（libVLC）兜底，其余情况提示换台
+        if (self.trySoftFallback(url)) return;
         showHint("⚠ 该频道不可用，换一个试试");
       });
       // 自适应模式：起播阶段不监听网络，等 onPlaying 后确认播放稳定再开启
       this._autoStable = false;
     } else {
       showHint("连接中...");
+      // 非 HLS 直链（或 WebView 不支持 MSE 时 hls.js 不可用）：解码失败 / 源不兼容时监听 error
+      if (hintId === "livePlayerHint") {
+        this._onVideoError = function () {
+          if (self.softActive) return;
+          if (self.trySoftFallback(url)) return;
+          showHint("⚠ 该频道不可用，换一个试试");
+        };
+        try { video.addEventListener("error", this._onVideoError); } catch (e) {}
+      }
       video.src = url;
       video.play().catch(function () {});
     }
@@ -2904,6 +2931,112 @@ App.tvOnPageChange = function () {
     var def = self.tvDefaultFocus();
     if (def) self.tvSetFocus(def);
   }, 90);
+};
+
+// ---------- 内置软解（大屏版 libVLC 原生软解层） ----------
+App.softActive = false;
+App._softUrl = "";
+
+// 当前安装包是否内置软解模块：bigscreen 版返回 true，mobile 版桩返回 false
+App.softSupported = function () {
+  var b = bridge();
+  if (!b || typeof b.softAvailable !== "function" || typeof b.softPlay !== "function") return false;
+  try { return !!b.softAvailable(); } catch (e) { return false; }
+};
+
+// 直播源在 WebView 里解不了（HLS 致命错误 / 非 HLS 直链 error / 12 秒无响应）时的自动兜底：
+// 仅直播页、仅已选频道、且当前安装包内置软解时生效；点播与手机版仍走原有提示
+App.trySoftFallback = function (url) {
+  if (this.softActive || this.page !== "live") return false;
+  if (!this.currentLive) return false;
+  if (url && this.currentPlayUrl && url !== this.currentPlayUrl) return false;   // 过期的回调不处理
+  if (!this.softSupported()) return false;
+  return this.startSoftPlay(this.currentPlayUrl || url || "");
+};
+
+// 启动内置软解：手动点「软解」按钮或自动兜底都走这里。
+// 先停掉 WebView 内播放（避免两路同时出声），再让原生层接管；切台复用同一原生播放层
+App.startSoftPlay = function (url) {
+  var ch = this.currentLive;
+  if (!url) url = ch ? (ch.u || ch.url || "") : (this.currentPlayUrl || "");
+  if (!url) { toast("请先选择一个频道"); return false; }
+  if (!this.softSupported()) { toast("当前版本不支持内置软解"); return false; }
+  var br = bridge();
+  var title = (ch && (ch.t || ch.title)) || "直播频道";
+  this.softActive = true;   // 先置位：stopPlayer 触发的 error 事件不会再次进入兜底
+  this._softUrl = url;
+  clearTimeout(this._playTimer);
+  this._stopNetWatch();
+  if (this.hls) { try { this.hls.destroy(); } catch (e) {} this.hls = null; }
+  var lv = document.getElementById("livePlayer");
+  if (lv) {
+    if (this._onVideoError) { try { lv.removeEventListener("error", this._onVideoError); } catch (e) {} }
+    this._onVideoError = null;
+    stopPlayer(lv);
+  }
+  var hint = document.getElementById("livePlayerHint");
+  if (hint) { hint.textContent = "内置软解播放中"; hint.style.display = "flex"; }
+  try {
+    br.softPlay(url, title);
+  } catch (e) {
+    this.softActive = false;
+    toast("软解启动失败");
+    return false;
+  }
+  return true;
+};
+
+// 原生软解层退出（返回键 / 切页 / 切后台）后复位前端状态
+App.onSoftExit = function () {
+  this.softActive = false;
+  this._softUrl = "";
+  if (this.page === "live") {
+    var hint = document.getElementById("livePlayerHint");
+    if (hint) { hint.textContent = "选择频道开始播放"; hint.style.display = "flex"; }
+    if (this.tvActive) { this.tvFocusEl = null; this.tvFocusDefaultSoon(80); }
+  }
+};
+
+// 软解层内按上下键 / 上一曲下一曲：按频道列表顺序切台，并继续在原生软解层播放
+App.onSoftNav = function (delta) {
+  if (this.page !== "live" || !this.liveChannels.length) return null;
+  var list = this.liveChannels;
+  var curUrl = this.currentLive ? (this.currentLive.u || this.currentLive.url) : "";
+  var cur = -1, i;
+  for (i = 0; i < list.length; i++) {
+    if ((list[i].u || list[i].url) === curUrl) { cur = i; break; }
+  }
+  var next = cur < 0 ? 0 : cur + delta;
+  if (next < 0) { toast("已是第一个频道"); return null; }
+  if (next >= list.length) { toast("已是最后一个频道"); return null; }
+  var ch = list[next];
+  var chUrl = ch.u || ch.url;
+  var title = ch.t || ch.title || "频道";
+  this.currentLive = ch;
+  this.currentPlayUrl = chUrl;
+  var box = document.getElementById("channelList");
+  if (box) {
+    var hit = null;
+    box.querySelectorAll("button[data-url]").forEach(function (b) {
+      var on = b.getAttribute("data-url") === chUrl;
+      b.classList.toggle("active", on);
+      if (on) hit = b;
+    });
+    if (hit && typeof hit.scrollIntoView === "function") {
+      try { hit.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+    }
+  }
+  this.refreshFavIndicators();
+  this.recordHistory(chUrl, { id: "livePlayer" });
+  if (this.softActive) {
+    this._softUrl = chUrl;
+    var b = bridge();
+    if (b && typeof b.softPlay === "function") { try { b.softPlay(chUrl, title); } catch (e) {} }
+  } else {
+    this.startSoftPlay(chUrl);
+  }
+  toast("正在播放：" + title);
+  return ch;
 };
 
 // ---------- 工具 ----------

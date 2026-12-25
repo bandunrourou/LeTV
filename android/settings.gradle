@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // 横屏版内置的 libVLC AAR 直接放在仓库 app/libs 下，经 flatDir 本地解析，构建无需联网下载
+        flatDir { dirs new File(rootDir, "app/libs") }
     }
 }
 

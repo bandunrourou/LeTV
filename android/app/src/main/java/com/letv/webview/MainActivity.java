@@ -136,6 +136,9 @@ public class MainActivity extends Activity {
     // 加速度姿态自动全屏，改为启用左侧导航 / 宽屏布局 / 遥控器方向键焦点导航。
     private boolean bigScreen = false;
 
+    // 大屏版内置软解层（bigscreen flavor 基于 libVLC；mobile flavor 为空实现桩）
+    private SoftDecoder softDecoder;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -209,6 +212,20 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
         caster = new DlnaCaster(this);
         proxy = new LocalProxyServer(this);
+
+        // 内置软解层（仅 bigscreen 版有实现）：覆盖在 WebView 之上播放直播，退出 / 切台回调前端
+        softDecoder = new SoftDecoder(this, root, new SoftDecoder.Host() {
+            @Override public void onSoftExit() {
+                if (webView != null) {
+                    webView.evaluateJavascript("try{App.onSoftExit&&App.onSoftExit()}catch(e){}", null);
+                }
+            }
+            @Override public void onSoftNav(final int delta) {
+                if (webView != null) {
+                    webView.evaluateJavascript("try{App.onSoftNav&&App.onSoftNav(" + delta + ")}catch(e){}", null);
+                }
+            }
+        });
 
         // 读取旋转锁定偏好，并启动物理方向监听（大屏横屏版固定横屏，不需要姿态自动全屏）
         rotationLocked = "1".equals(getSharedPreferences(PREF, MODE_PRIVATE).getString(PREF_ROTATE_LOCK, "0"));
@@ -1034,6 +1051,13 @@ public class MainActivity extends Activity {
         if (!bigScreen || webView == null) return super.dispatchKeyEvent(event);
         String act = tvActionFor(event.getKeyCode());
         if (act == null) return super.dispatchKeyEvent(event);
+        // 软解层激活时按键交给原生软解层（播放 / 暂停、快退快进、上下换台），不透传到 WebView
+        if (softDecoder != null && softDecoder.isActive()) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                softDecoder.handleKey(act);
+            }
+            return true;
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             webView.evaluateJavascript("try{App.tvKey&&App.tvKey('" + act + "')}catch(e){}", null);
         }
@@ -1062,6 +1086,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        // 软解层优先：返回键先退出软解层回到直播页
+        if (softDecoder != null && softDecoder.isActive()) { softDecoder.stop(); return; }
         if (customView != null) { hideCustomView(); return; }
         if (webView.canGoBack()) { webView.goBack(); return; }
         // 页面切换由 JS 管理，WebView 历史栈始终为空；先让 JS 决定是否返回上一页
@@ -1094,6 +1120,7 @@ public class MainActivity extends Activity {
         stopReconcile();   // 切后台停止对账，避免后台持续 evaluateJavascript
         // 切到后台时退出全屏并停止视频播放，避免声音继续
         stopCast();
+        if (softDecoder != null) softDecoder.stop();   // 软解层同样停止，避免后台出声
         if (customView != null) hideCustomView();
         if (webView != null) {
             webView.evaluateJavascript("try{App.stopPlayback()}catch(e){}", null);
@@ -1125,6 +1152,7 @@ public class MainActivity extends Activity {
         stopEnterFullscreenRetry();
         stopReconcile();
         stopCast();
+        if (softDecoder != null) { softDecoder.release(); softDecoder = null; }
         dismissCastDialogs();
         // 兜底关闭本地转发代理（stopCast 已停，这里防御性再停一次，幂等）
         if (proxy != null && proxy.isRunning()) proxy.stop();
@@ -1250,6 +1278,45 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isFullscreen() {
             return customView != null;
+        }
+
+        /** 是否内建软解模块（bigscreen 版 true，mobile 版 false） */
+        @JavascriptInterface
+        public boolean softAvailable() {
+            return softDecoder != null && softDecoder.isAvailable();
+        }
+
+        /** 软解层是否正在显示 / 播放 */
+        @JavascriptInterface
+        public boolean softActive() {
+            return softDecoder != null && softDecoder.isActive();
+        }
+
+        /**
+         * 启动原生软解层播放直播地址：直播源在 WebView 解不了时自动兜底，或大屏版手动点「软解」。
+         * 软解层覆盖在 WebView 之上；已在软解时再次调用即切换频道（复用播放层）。
+         */
+        @JavascriptInterface
+        public void softPlay(final String url, final String title) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (softDecoder == null || !softDecoder.isAvailable()) return;
+                    if (url == null || url.length() == 0 || isFinishing() || isDestroyed()) return;
+                    // 软解层占满全屏，若当前处于 WebView 视频全屏先退出，避免叠加
+                    if (customView != null) hideCustomView();
+                    softDecoder.play(url, title == null ? "" : title);
+                }
+            });
+        }
+
+        /** 停止原生软解层（切页 / 切后台 / 退出时调用） */
+        @JavascriptInterface
+        public void softStop() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (softDecoder != null) softDecoder.stop();
+                }
+            });
         }
 
         /** 供前端旋转退出调用：WebView 全屏是 customView，必须由原生移除并恢复竖屏 */

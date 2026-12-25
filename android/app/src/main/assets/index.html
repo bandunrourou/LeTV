@@ -78,6 +78,7 @@
     <div class="live-player-wrap">
       <video id="livePlayer" controls playsinline webkit-playsinline></video>
       <div id="livePlayerHint" class="player-hint">选择频道开始播放</div>
+      <button id="liveSoftBtn" class="player-soft-btn" onclick="App.startSoftPlay()">软解</button>
       <button id="liveFsBtn" class="player-fs-btn" onclick="App.tvRequestFullscreen()">全屏</button>
       <button id="liveFavStar" class="player-fav-star" title="收藏频道" onclick="App.favoriteCurrentLive()">☆</button>
     </div>

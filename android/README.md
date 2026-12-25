@@ -4,13 +4,13 @@
 
 **Android 独立影视客户端 · 手机竖屏版 + 平板 / TV 横屏版**
 
-[![Version](https://img.shields.io/badge/version-V4.2-e5484d?style=flat-square)](https://github.com/bandunrourou/LeTV/releases)
+[![Version](https://img.shields.io/badge/version-V4.3-e5484d?style=flat-square)](https://github.com/bandunrourou/LeTV/releases)
 [![Android](https://img.shields.io/badge/Android-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/bandunrourou/LeTV/releases)
 [![Phone](https://img.shields.io/badge/手机版-V4.1-4c6ef5?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/tag/V4.1)
-[![TV](https://img.shields.io/badge/平板%2FTV版-V4.2-2f9e44?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk)
+[![TV](https://img.shields.io/badge/平板%2FTV版-V4.3-2f9e44?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-TV.apk)
 [![Purpose](https://img.shields.io/badge/用途-学习研究-868e96?style=flat-square)](#免责声明)
 
-[下载横屏版 V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
+[下载横屏版 V4.3](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-TV.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
 
 </div>
 
@@ -44,7 +44,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 版本 | 适用设备 | 说明 |
 | --- | --- | --- |
-| **V4.2 横屏版**（`LeTV4.2-TV.apk`） | 平板、Android TV / 电视盒子 | 固定横屏、左侧竖向导航、大屏宽屏布局、遥控器焦点导航；支持 Android TV 桌面入口 |
+| **V4.3 横屏版**（`LeTV4.3-TV.apk`） | 平板、Android TV / 电视盒子 | 固定横屏、左侧竖向导航、大屏宽屏布局、遥控器焦点导航；内置 libVLC 软解模块兜底电视无法解码的直播源；支持 Android TV 桌面入口 |
 | **V4.1 手机版**（`LeTV4.1.apk`） | 手机、小尺寸平板 | 竖屏界面，旋转自动全屏；4.1 修复了部分机型首页「搜索」按钮过小、点击无反应的问题 |
 
 两个版本共用同一套前端与原生能力，并保留 3.29 红牛源搜索修复、3.28 直播全量索引、3.27 屏幕镜像、3.26 投屏本地转发等全部既有能力。
@@ -57,18 +57,21 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 ## 下载与安装
 
-**平板 / TV 横屏版 V4.2（推荐用于平板、电视、盒子）**
+**平板 / TV 横屏版 V4.3（推荐用于平板、电视、盒子）**
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | [`LeTV4.2-TV.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-TV.apk)（336,622 字节，约 329 KB） |
-| 版本 | V4.2（versionCode 40） |
+| 安装包 | [`LeTV4.3-TV.apk`](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-TV.apk)（42,560,302 字节，约 40.6 MB） |
+| 版本 | V4.3（versionCode 41） |
 | 应用名 | LeTV for tablet/TV |
 | 包名 | `com.letv.webview.tv`（独立包名，可与手机版共存） |
 | 系统要求 | Android 5.0（API 21）及以上；支持 Android TV 与平板 |
 | 屏幕方向 | 固定横屏（`sensorLandscape`） |
+| 内置解码 | WebView（hls.js）+ 原生 libVLC 3.7.0 软解兜底（FFmpeg，仅 ARM ABI） |
 | 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
-| MD5 | `307e587b85fe1201ace0417334e0abaf` |
+| MD5 | `7c3fe37fe1f8a2419dbdeaa02d532bf4` |
+
+> 4.3 起横屏版内置 libVLC 软解库（`arm64-v8a` + `armeabi-v7a`），安装包约 40.6 MB、安装后占用约 100 MB；手机版不含软解模块，仍约 340 KB。
 
 **手机版 V4.1（竖屏）**
 
@@ -84,11 +87,11 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 **安装步骤**
 
 1. 下载对应 APK 并复制到设备。
-2. 点击安装；如系统提示「未知来源」，请允许本次安装。电视 / 盒子可拷入 U 盘安装，或连接电脑执行 `adb install LeTV4.2-TV.apk`。
+2. 点击安装；如系统提示「未知来源」，请允许本次安装。电视 / 盒子可拷入 U 盘安装，或连接电脑执行 `adb install LeTV4.3-TV.apk`。
 3. 首次启动会展示免责声明，阅读并点击「我已阅读并同意」后进入应用；不同意将直接退出。
 4. 同意状态保存在本地，卸载应用后清除。
 
-> **升级兼容**：3.10 及之后的正式版本使用同一张 `CN=LeTV` 证书。手机版 4.1 可直接覆盖 3.10+ 旧版并保留收藏、历史、偏好与自定义源；3.9 及更早版本为调试签名，升级前需先卸载。横屏版为独立包名 `com.letv.webview.tv`，与手机版互不覆盖，首次安装即可。
+> **升级兼容**：3.10 及之后的正式版本使用同一张 `CN=LeTV` 证书。手机版 4.1 可直接覆盖 3.10+ 旧版并保留收藏、历史、偏好与自定义源；3.9 及更早版本为调试签名，升级前需先卸载。横屏版为独立包名 `com.letv.webview.tv`，与手机版互不覆盖，首次安装即可；横屏版 4.3 可直接覆盖 4.2（同签名同包名），收藏、历史与自定义源保留。
 
 ---
 
@@ -107,6 +110,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 | 弱网优化 | 自动识别弱网并切换流畅策略、ABR 参数收紧、分片多重试、失败自动换线 |
 | 设置与源管理 | 播放偏好切换、点播源 / 直播源自由增删、当前网络策略实时展示 |
 | 大屏横屏 | 左侧竖向导航、首页多列卡片、详情 / 直播左右双栏、设置分栏；遥控器焦点导航与媒体键控制（4.2 新增） |
+| 直播软解 | 横屏版内置 libVLC 软解模块：直播源在 WebView 解不了时自动切换原生软解播放，也可手动点「软解」；软解层内可切台、暂停与快退快进（4.3 新增） |
 
 ---
 
@@ -150,8 +154,9 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 | 红色 | 极慢：延迟不低于 3 秒 |
 | 无标记 | 未测完或暂不可达，不参与失效沉底 |
 
-- 所有直播源频道合并为单一列表，顶部筛选框按频道名实时过滤；设置页可增删直播源，返回直播页后生效。
+- 所有直播源频道合并为单一列表，顶部筛选框按频道名实时过滤；设置页可增删直播源，返回直播页后生效。横屏版若仍无法播放，会自动或可手动切换「软解」（见下一问）。
 - 切到任意其他页面会立即停止当前播放并释放播放器；播放中滑动切台后，收藏星标同步更新。
+- **解码兜底（横屏版 4.3）**：部分电视 / 盒子的 WebView 缺少硬件解码器或不支持 MSE，直播 m3u8 无法播放。此类情况会自动切换到内置 libVLC 原生软解层，也可在直播播放器右上角点「软解」手动开启，详见「平板 / TV 横屏版 · 内置软解」。
 
 ### 全屏 · 旋转与手势
 
@@ -255,7 +260,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 ## 平板 / TV 横屏版
 
-横屏版与手机版共用同一套前端与原生代码，通过 Gradle product flavor `bigscreen` 打出独立安装包 `LeTV4.2-TV.apk`（包名 `com.letv.webview.tv`，应用名 LeTV for tablet/TV），可与手机版同时安装。启动即固定横屏，不再依赖加速度传感器判定姿态。
+横屏版与手机版共用同一套前端与原生代码，通过 Gradle product flavor `bigscreen` 打出独立安装包 `LeTV4.3-TV.apk`（包名 `com.letv.webview.tv`，应用名 LeTV for tablet/TV），可与手机版同时安装。启动即固定横屏，不再依赖加速度传感器判定姿态。
 
 ### 界面布局
 
@@ -298,12 +303,35 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 - 支持触摸的平板可直接触控操作，按钮热区均已按大屏放大；也支持外接键盘方向键与回车，与遥控器行为一致。大屏版的全局按键由原生统一消费，屏幕上的 WebView 原生全屏小图标不再作为主入口。
 
+### 内置软解（4.3 新增）
+
+部分电视 / 电视盒子的系统 WebView 版本旧或缺少硬件解码器（H.264 / HEVC）、MSE 支持不完整，直播源（m3u8 / MPEG-TS 及编码变体）在应用内会表现为黑屏、转圈或「无法播放」。4.3 横屏版在 APK 内内置 libVLC 3.7.0 软解模块（FFmpeg avcodec，强制关闭 MediaCodec 与 avcodec 硬件加速），以 CPU 软件解码兜底。
+
+- **自动兜底**：直播页内 WebView 播放出现以下任一情况时自动切换原生软解层：12 秒无响应；hls.js 重试与自动换线后仍致命失败；非 HLS 直链触发解码 error。点播与手机版不受影响，仍走原有提示。
+- **手动开启**：直播播放器右上角新增「软解」按钮（位于「全屏」左侧；焦点在视频上按「上」再按左即可选中），随时可强制用软解播放当前频道。
+- **原生软解层**：全屏黑色播放界面，顶部显示频道名，中央显示连接 / 缓冲进度 / 错误提示，底部显示按键提示；退出后回到直播页并恢复默认焦点。
+
+| 软解层内按键 | 作用 |
+| --- | --- |
+| 确定键 / 播放暂停键 | 播放 / 暂停；暂停时中央提示「已暂停 · 按确定键继续」 |
+| 左 / 右键（快退 / 快进键） | 快退 / 快进 10 秒；直播流不可定位时提示「直播频道不支持快进/快退」 |
+| 上 / 下键（上一曲 / 下一曲键） | 按频道列表顺序切换上一个 / 下一个频道，切台后直接在软解层继续播放，列表高亮与收藏星标同步 |
+| 返回键 | 退出软解层回到直播页 |
+
+**说明**
+
+- 仅 `bigscreen` 横屏版包含 libVLC（`armeabi-v7a` 与 `arm64-v8a` 两个 ABI，`.so` 压缩打包）；手机版不含软解库，APK 仍约 340 KB。
+- 软解库使横屏版安装包从约 330 KB 增至约 40.6 MB，安装后占用约 100 MB（系统解压 `.so`）。这是内置解码器的正常代价，电视盒子存储一般充裕。
+- libVLC 以 LGPLv2.1 许可随包分发，未修改其源码，仅通过其公开 Java API 调用。
+- 软解消耗更多 CPU（尤其 1080p 以上或 HEVC 直播源），因此仅在 WebView 播放失败时自动启用，或由用户手动开启；低配盒子优先依赖硬件解码。
+
 ### Android TV 与平板适配
 
 - 清单新增 `LEANBACK_LAUNCHER` 桌面入口与 `android:banner`（`tv_banner.png`，320×180 与 640×360 两档），安装后在 Android TV 主屏可见。
 - 声明 `android.software.leanback` 与 `android.hardware.touchscreen` 均为 `required="false"`，无触摸屏的电视盒子也可安装。
 - 大屏版固定 `sensorLandscape` 横屏；进入 / 退出全屏不再改写请求方向，避免 Android 8+ 在非全屏窗口上调用 `setRequestedOrientation` 引发异常。
 - 全屏播放器上的「投屏」按钮仍可触摸点击，但不参与遥控器焦点导航；投屏代理、DLNA、播放内核与手机版完全一致。
+- 权限保持 4 项最小集；libVLC 直接使用 `INTERNET` 权限访问直播源，无需额外权限。
 
 ---
 
@@ -320,10 +348,12 @@ flowchart LR
         ACT["MainActivity<br/>WebView 容器 · 姿态与全屏控制"]
         DLNA["DlnaCaster<br/>SSDP / SOAP"]
         PROXY["LocalProxyServer<br/>:8899 本地转发"]
+        VLC["SoftDecoder（仅横屏版）<br/>libVLC 3.7.0 · FFmpeg 软解"]
         UI <--> BR
         BR <--> ACT
         ACT --> DLNA
         ACT --> PROXY
+        ACT --> VLC
     end
 
     UI -->|原生桥接 HTTPS| VOD["点播源（CMS v10）"]
@@ -333,6 +363,7 @@ flowchart LR
     PROXY -->|HLS 拉流 / 转 MPEG-TS| MEDIA["流媒体源站"]
     DLNA -->|UPnP 推送| TV["电视 / 盒子"]
     PROXY -->|HTTP TS 流| TV
+    VLC -->|软解拉流| MEDIA
 ```
 
 ### 技术栈
@@ -343,6 +374,7 @@ flowchart LR
 | 原生层 | Java 17 · Android SDK 34 | `minSdk 21` / `targetSdk 34`，启用硬件加速 |
 | 界面层 | 本地 WebView + HTML/CSS/JS | 单页应用，零前端框架依赖，全部资源打包在 `assets/`；大屏布局由 CSS 媒体查询切换 |
 | 播放内核 | hls.js（本地打包） | HLS / m3u8 播放、ABR 自适应码率、缓冲与分片重试 |
+| 软解模块 | libVLC 3.7.0（FFmpeg avcodec，仅 bigscreen） | 强制软解（关闭 MediaCodec / `--avcodec-hw=none`），原生 `SurfaceView` 覆盖层输出；自动兜底 + 手动「软解」；含 `arm64-v8a` / `armeabi-v7a`；AAR 随仓库内置，flatDir 本地解析 |
 | 网络请求 | `HttpURLConnection` + WebView XHR | 常规源走原生桥接省流量；红牛源走 Chromium XHR 避开 TLS 指纹拦截 |
 | 线路探测 | 原生并发探测线程池 | `probeFirst` 首条可达即回调，`probeUrls` 全量并发探测，`probeOneDeep` 读 64 KB 测持续吞吐 |
 | 设备能力 | SensorManager · DisplayManager · Wi-Fi Multicast | 加速度姿态判定、外接显示检测、SSDP 组播发现；大屏版关闭姿态采样 |
@@ -364,6 +396,8 @@ flowchart LR
 | `isFullscreen` / `exitFullscreen` | 查询 / 退出原生全屏（customView） |
 | `isBigScreen` | 是否为横屏大屏版，前端据此启用焦点导航与大屏逻辑（4.2） |
 | `enterTvFullscreen` | 大屏版进入视频全屏：原生注入合成触摸建立用户手势后回调前端 `App.tvFullscreenNow`（4.2） |
+| `softAvailable` / `softActive` | 当前安装包是否内置软解（横屏版 true，手机版 false）/ 软解层是否正在播放（4.3） |
+| `softPlay` / `softStop` | 启动原生软解层（已激活时即换台）/ 停止软解层（4.3） |
 | `getPref` / `setPref` | 读写本地偏好设置 |
 | `toast` / `exitApp` | 原生提示与退出应用 |
 
@@ -386,6 +420,7 @@ flowchart LR
 - **投屏代理**：`LocalProxyServer` 解析 m3u8（master 选最高带宽子清单、相对路径解析、AES-128-CBC 解密），将 TS 分片连续输出；非 HLS 直链边下边转发；直播无 `EXT-X-ENDLIST` 时持续轮询新分片。
 - **大屏横屏适配**：`screen` flavor 维度区分 `mobile` 与 `bigscreen`，Manifest 用占位符 `${screenOrientation}` 注入竖屏 / `sensorLandscape`；`bigscreen` 源集覆盖 `R.bool.bigscreen` 与应用名。原生读取该布尔值后跳过敏捷自动全屏、姿态对账与旋转锁定，改由 `dispatchKeyEvent` 把方向、确定与媒体键经 `evaluateJavascript` 转发给 `App.tvKey`。前端在 `html.bigscreen` 下启用焦点引擎：按元素矩形几何打分寻找最近焦点，维护唯一 `.tv-focus` 高亮（视频高亮外层 `.tv-focus-host`），弹窗期间将焦点限制在弹窗内；布局全部由 CSS 媒体查询完成，与手机版互不影响。
 - **大屏全屏手势**：大屏版的「全屏」按钮点击来自桥接回调，没有用户手势上下文，`webkitEnterFullscreen` 会被内核拒绝；`enterTvFullscreen` 在主线程调用 `armFullscreenGesture` 注入一对 `DOWN / UP` 合成触摸建立 User Activation，再回调 `App.tvFullscreenNow` 发起全屏并对起播缓冲期做有限次退避重试。
+- **内置软解**：`SoftDecoder`（bigscreen 源集）持有 `LibVLC` 单例与 `MediaPlayer`，每次起播设置 `setHWDecoderEnabled(false, false)` 与 `:avcodec-hw=none` 强制 FFmpeg 软解，经 `getVLCVout().setVideoView(SurfaceView)` 输出；`Opening / Buffering / Playing / Paused / EncounteredError / EndReached` 事件驱动中央状态文案。软解层激活时 `dispatchKeyEvent` 把按键交给 `SoftDecoder.handleKey`（确定键播放暂停、左右键快退快进、上下键切台），返回键在 `onBackPressed` 优先退出软解层，`onPause` 停止、`onDestroy` 释放。前端 `App.startSoftPlay` / `App.trySoftFallback` 先停掉 WebView 播放再经 `softPlay` 起原生层，`App.onSoftNav` 处理切台、`App.onSoftExit` 复位。`mobile` flavor 在 `src/mobile/java` 提供同签名空实现桩，手机版不引入任何 libVLC 依赖。
 
 ---
 
@@ -393,20 +428,22 @@ flowchart LR
 
 ```text
 .
-├── LeTV4.2-TV.apk                  平板 / TV 横屏版发行包（V4.2，独立包名）
+├── LeTV4.3-TV.apk                  平板 / TV 横屏版发行包（V4.3，含 libVLC 软解，独立包名）
 ├── README.md                       项目说明（本文件）
 ├── screenshots/
 │   └── home-tv.png                 README 首页模拟运行截图（1280×720）
 └── android/
     ├── app/
-    │   ├── build.gradle            版本号、SDK、签名、product flavor（mobile / bigscreen）
+    │   ├── build.gradle            版本号、SDK、签名、product flavor、软解依赖（仅 bigscreen 引用内置 AAR）
+    │   ├── libs/
+    │   │   └── libvlc-all-3.7.0-arm.aar  libVLC 3.7.0 内置 AAR（仅 ARM ABI，flatDir 本地解析，无需联网）
     │   └── src/
     │       ├── main/               两个版本共用的源码与资源
     │       │   ├── AndroidManifest.xml  权限、横竖屏占位符、TV 桌面入口与 banner
     │       │   ├── assets/             前端资源（原样打包进 APK）
     │       │   │   ├── index.html      页面结构：首页 / 详情 / 直播 / 收藏 / 历史 / 设置
     │       │   │   ├── style.css       视觉样式、TV 焦点样式与大屏横屏媒体查询
-    │       │   │   ├── app.js          搜索、选线、直播、测速、收藏、历史与 TV 焦点引擎
+    │       │   │   ├── app.js          搜索、选线、直播、测速、收藏、历史、TV 焦点引擎与软解调度
     │       │   │   ├── hls.min.js      hls.js 播放内核（本地化，无 CDN）
     │       │   │   └── live_data.js    内置直播频道快照（217 个频道）
     │       │   ├── java/com/letv/webview/
@@ -416,9 +453,13 @@ flowchart LR
     │       │   └── res/
     │       │       ├── values/bools.xml        默认 bigscreen=false（手机版）
     │       │       └── drawable-*/tv_banner.png  Android TV 桌面 banner（320×180 / 640×360）
-    │       └── bigscreen/res/      横屏版资源覆盖：bigscreen=true、应用名 LeTV for tablet/TV
+    │       ├── bigscreen/
+    │       │   ├── java/com/letv/webview/SoftDecoder.java   libVLC 软解层：强制软解、SurfaceView 输出、按键与事件（4.3）
+    │       │   └── res/          横屏版资源覆盖：bigscreen=true、应用名 LeTV for tablet/TV
+    │       └── mobile/
+    │           └── java/com/letv/webview/SoftDecoder.java   手机版软解空实现桩（不引入 libVLC，保持小体积）
     ├── build.gradle                工程级构建脚本
-    └── settings.gradle             模块与仓库配置
+    └── settings.gradle             模块与仓库配置（含 app/libs flatDir 本地仓库）
 ```
 
 ---
@@ -426,6 +467,8 @@ flowchart LR
 ## 构建 APK
 
 环境要求：JDK 17+、Android SDK（API 34）、Gradle 8.7。正式签名配置位于 `android/app/build.gradle` 的 `signingConfigs.release`，签名密钥由维护者本地保管、不随仓库分发。工程按 `screen` 维度提供两个 flavor：`mobile`（手机竖屏版）与 `bigscreen`（平板 / TV 横屏版）。
+
+libVLC 已随仓库内置：`android/app/libs/libvlc-all-3.7.0-arm.aar`（约 40 MB），由 `settings.gradle` 的 `flatDir` 本地解析，`bigscreenImplementation(name: 'libvlc-all-3.7.0-arm', ext: 'aar')` 直接引用，**构建全程无需联网下载 libVLC**，`--offline` 即可完整编出横屏版；手机版不依赖 libVLC，同样离线构建。该 AAR 取自 Maven Central 官方 `libvlc-all-3.7.0.aar`（SHA-256 `963a121dcc2059d9bd836e1d3d609358d3aa74da42f1d6163a9830765f197af0`），仅裁掉 `x86` / `x86_64` 原生库（与 `abiFilters` 一致），`classes.jar`、资源与清单保持上游原样；因 `flatDir` 不走 POM 传递依赖，未使用到的 androidx / kotlin 传递库也不再打进 APK（`SoftDecoder` 仅引用 libVLC 的 Java 类与编译期注解）。
 
 ```bash
 cd android
@@ -443,34 +486,36 @@ Windows 离线环境可使用本地 Gradle：
 
 ```bat
 gradle -p android assembleBigscreenRelease -x lintVitalBigscreenRelease -x lintVitalAnalyzeBigscreenRelease -x lintVitalReportBigscreenRelease --offline --no-daemon
-copy /Y android\app\build\outputs\apk\bigscreen\release\app-bigscreen-release.apk LeTV4.2-TV.apk
+copy /Y android\app\build\outputs\apk\bigscreen\release\app-bigscreen-release.apk LeTV4.3-TV.apk
 
 gradle -p android assembleMobileRelease -x lintVitalMobileRelease -x lintVitalAnalyzeMobileRelease -x lintVitalReportMobileRelease --offline --no-daemon
 copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-mobile-release.apk
 ```
 
-产物分别位于 `android/app/build/outputs/apk/bigscreen/release/app-bigscreen-release.apk` 与 `android/app/build/outputs/apk/mobile/release/app-mobile-release.apk`。引入 flavor 后 lint 任务名带 flavor 前缀，`-x lintVital*` 用于跳过离线环境下未缓存的 lint 依赖；自行构建时可将签名配置替换为自有密钥。仓库内只随发行版提供横屏版 APK，手机版 V4.1 安装包见 GitHub Releases。
+产物分别位于 `android/app/build/outputs/apk/bigscreen/release/app-bigscreen-release.apk` 与 `android/app/build/outputs/apk/mobile/release/app-mobile-release.apk`。引入 flavor 后 lint 任务名带 flavor 前缀，`-x lintVital*` 用于跳过离线环境下未缓存的 lint 依赖；自行构建时可将签名配置替换为自有密钥。仓库内随发行版提供横屏版 APK（`LeTV4.3-TV.apk`），手机版 V4.1 安装包见 GitHub Releases。首次构建横屏版请先去掉 `--offline` 拉取 libVLC，下载一次后即可离线。
 
 ---
 
 ## 版本与校验
 
-**平板 / TV 横屏版 V4.2（当前横屏发行版）**
+**平板 / TV 横屏版 V4.3（当前横屏发行版）**
 
 | 项目 | 值 |
 | --- | --- |
 | 应用名 | LeTV for tablet/TV |
 | 包名 | `com.letv.webview.tv` |
-| 版本 | V4.2（versionCode 40） |
-| 安装包 | `LeTV4.2-TV.apk`（336,622 字节，约 329 KB） |
-| MD5 | `307e587b85fe1201ace0417334e0abaf` |
+| 版本 | V4.3（versionCode 41） |
+| 安装包 | `LeTV4.3-TV.apk`（42,560,302 字节，约 40.6 MB） |
+| MD5 | `7c3fe37fe1f8a2419dbdeaa02d532bf4` |
 | 屏幕方向 | `sensorLandscape`（固定横屏） |
 | 最低系统 | Android 5.0（API 21） |
 | 目标系统 | Android 14（API 34） |
 | 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
 | 证书 SHA-256 | `208a81164e6c3476b223f105eb9996f0fa473edd5428aae5bcb6f2a793d4bf62` |
 | 权限 | `INTERNET`、`ACCESS_NETWORK_STATE`、`ACCESS_WIFI_STATE`、`CHANGE_WIFI_MULTICAST_STATE` |
-| 第三方组件 | hls.js（随 APK 打包，无外部请求） |
+| 第三方组件 | hls.js、libVLC 3.7.0（LGPLv2.1，含 FFmpeg；仅 ARM ABI，随 APK 打包） |
+| 原生库 | `libvlc.so`、`libvlcjni.so`、`libc++_shared.so`（`arm64-v8a`、`armeabi-v7a`） |
+| 原生库打包 | `jniLibs useLegacyPackaging`（`.so` 压缩存储，安装时由系统解压） |
 
 **手机竖屏版 V4.1（当前手机发行版）**
 
@@ -489,7 +534,18 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 | 权限 | 同上 4 项 |
 | 第三方组件 | hls.js（随 APK 打包，无外部请求） |
 
-**4.2 横屏版发行校验**
+**4.3 横屏版发行校验**
+
+- `apksigner verify`：v1 + v2 签名有效，证书与历史版本一致（SHA-256 `208a81164e6c3476b223f105eb9996f0fa473edd5428aae5bcb6f2a793d4bf62`）；`zipalign -c -v 4` 通过。
+- 包名 `com.letv.webview.tv`、应用名「LeTV for tablet/TV」、versionCode 41 / versionName 4.3；`sensorLandscape`、`LEANBACK_LAUNCHER` 与 banner、`leanback` / `touchscreen` 非必需、权限仍为 4 项、未开启 debuggable。
+- `native-code` 仅 `arm64-v8a` 与 `armeabi-v7a`；两个 ABI 各含 `libvlc.so`、`libvlcjni.so`、`libc++_shared.so`；`extractNativeLibs=true`（`.so` 压缩存储，APK 约 40.6 MB）。
+- 5 个 `assets` 文件与源码逐字节 SHA-256 一致，另含 libVLC 运行资源（`assets/lua`、`assets/hrtfs`）；`classes.dex` 含 `SoftDecoder`、`setHWDecoderEnabled`、`softAvailable` / `softPlay` / `softStop`。
+- 离线构建校验：临时移走 Gradle 模块缓存中的 `org.videolan.android` 后执行 `assembleBigscreenRelease --offline` 仍构建成功，证明 libVLC 完全来自仓库内 `app/libs` 的 AAR；`settings.gradle` 中不再声明 libVLC 的 Maven 坐标。
+- 自动化校验：91 项 4.3 断言（含 Node 沙箱动态模拟手动软解、自动兜底、软解层切台、退出复位、手机版提示不支持、点播不兜底，以及内置 AAR 存在性 / ARM-only / flatDir 解析断言）+ 92 项 4.2 断言 + 17 项 4.1 断言 + 24 项 3.29 断言全部通过；JS 语法检查通过。
+- 手机 flavor 回归构建通过：`LeTV`、`com.letv.webview`、竖屏、versionCode 41 / 4.3、339,344 字节（约 332 KB）、无原生库、不含 libVLC，权限与签名不变。
+- 无头浏览器 960×540 预览确认直播播放器「软解」「全屏」「☆」三按钮并排、互不遮挡。
+
+**4.2 横屏版发行校验（历史）**
 
 - `apksigner verify`：v1 + v2 签名有效，证书与 3.10+ 发行版一致；`zipalign -c -v 4` 通过。
 - 包名 `com.letv.webview.tv`、应用名「LeTV for tablet/TV」、versionCode 40 / versionName 4.2；屏幕方向 `sensorLandscape`，含 `LEANBACK_LAUNCHER` 桌面入口与 `tv_banner`，`leanback` 与 `touchscreen` 均为非必需。
@@ -510,6 +566,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 
 | 版本 | MD5 |
 | --- | --- |
+| 4.3（横屏版） | `7c3fe37fe1f8a2419dbdeaa02d532bf4` |
 | 4.2（横屏版） | `307e587b85fe1201ace0417334e0abaf` |
 | 4.1（手机版） | `1a1278002b309bc814256f2be3a00759` |
 | 4.0 | `14972576eaec0af3cb168383bc17fe68` |
@@ -521,6 +578,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 
 | 版本 | 类型 | 主要内容 |
 | --- | --- | --- |
+| **4.3** | 新增 | 横屏版内置 libVLC 软解模块（FFmpeg，强制软解）：直播源在 WebView 解不了时自动兜底（12 秒无响应 / HLS 重试耗尽 / 直链解码错误），直播播放器新增「软解」按钮；原生软解层支持确定键播放暂停、左右键快退快进、上下键切台、返回退出；libVLC 以 AAR 随仓库内置在 `android/app/libs/`，离线即可构建；横屏版 APK 约 40.6 MB（`arm64-v8a` / `armeabi-v7a`），手机版仍约 340 KB |
 | **4.2** | 新增 | 平板 / TV 横屏版（`LeTV4.2-TV.apk`，独立包名 `com.letv.webview.tv`，应用名 LeTV for tablet/TV）：左侧竖向导航、宽屏多列网格、详情 / 直播双栏、设置分栏；遥控器焦点导航与媒体键控制；Android TV 桌面入口与 banner；播放器「全屏」按钮与原生手势注入 |
 | 4.1 | 修复 | 首页搜索按钮补齐 46px 热区与最小宽度；关闭 overview 缩放、固定字体缩放；支持回车搜索 |
 | 4.0 | 正式版 | 以 3.29 为稳定基线升版本号，功能代码零改动 |
@@ -569,17 +627,20 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 **Q：直播频道播不了或很卡？**
 优先选择绿色标记的频道；红色表示极慢，无标记表示暂不可达。全量索引包含大量海外频道，可用性参差，内置中文频道已排在前面。也可在设置页增删直播源。
 
+**Q：电视上直播频道黑屏、转圈或提示无法播放？**
+多为该电视 / 盒子 WebView 缺少硬件解码器、MSE 不完整或 m3u8 变体不兼容。4.3 横屏版已内置 libVLC 软解：播放失败会自动切换到原生软解层，也可在直播播放器右上角点「软解」手动开启；软解层内上下键换台、确定键播放暂停、返回键退回直播页。手机版不含软解模块。
+
 **Q：旋转手机后没有自动进全屏？**
 请确认正在播放且未开启旋转锁定（全屏右上角锁形按钮）。应用通过加速度传感器持续判定姿态，横置即可进入；锁定状态下旋转不会切换。大屏横屏版不启用旋转自动全屏，请使用播放器「全屏」按钮。
 
 **Q：横屏版和手机版有什么区别？该装哪个？**
-两者功能一致、包名独立、可同时安装。手机装 V4.1 手机版（竖屏界面、旋转自动全屏）；平板、电视、盒子装 V4.2 横屏版（LeTV for tablet/TV，固定横屏、左侧竖向导航、宽屏双栏布局、遥控器焦点导航）。
+两者功能一致、包名独立、可同时安装。手机装 V4.1 手机版（竖屏界面、旋转自动全屏、APK 约 300 KB）；平板、电视、盒子装 V4.3 横屏版（LeTV for tablet/TV，固定横屏、左侧竖向导航、宽屏双栏布局、遥控器焦点导航、内置 libVLC 软解，APK 约 40.6 MB）。
 
 **Q：横屏版在电视上怎么用遥控器操作？**
 方向键按屏幕位置移动红色焦点环，确定键点击焦点元素；焦点在视频上（或全屏时）确定键播放 / 暂停、左右键快退 / 快进 10 秒；媒体键的上一曲 / 下一曲切换频道或剧集；返回键退出全屏或返回上一级。播放器右上角有「全屏」按钮，焦点在视频上按「上」即可选中。完整按键表见「平板 / TV 横屏版」。
 
 **Q：电视上按遥控器没反应或找不到焦点？**
-请确认安装的是 `LeTV4.2-TV.apk`（应用名 LeTV for tablet/TV，包名 `com.letv.webview.tv`）；手机版不消费遥控器方向键。若焦点丢失，按任意方向键或确定键会自动回到当前页面的默认焦点（首页搜索、详情播放器、直播首个频道等）。
+请确认安装的是 `LeTV4.3-TV.apk`（应用名 LeTV for tablet/TV，包名 `com.letv.webview.tv`）；手机版不消费遥控器方向键。若焦点丢失，按任意方向键或确定键会自动回到当前页面的默认焦点（首页搜索、详情播放器、直播首个频道等）。
 
 **Q：横屏版全屏后怎么退出？会自动全屏吗？**
 按遥控器返回键即可退出全屏回到详情 / 直播页。横屏版固定横屏，不会根据设备方向自动进出全屏，全屏只由「全屏」按钮触发。
