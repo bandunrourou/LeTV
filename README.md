@@ -11,7 +11,7 @@
 [![Television](https://img.shields.io/badge/LeTV%20for%20television-V4.3-e677d7?style=flat-square)](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk)
 [![Purpose](https://img.shields.io/badge/用途-学习研究-868e96?style=flat-square)](#免责声明)
 
-[下载 LeTV for tablet V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk) · [下载 LeTV for television V4.3](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk) · [下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) · [问题反馈](https://github.com/bandunrourou/LeTV/issues)
+[下载手机版 V4.1](https://github.com/bandunrourou/LeTV/releases/download/V4.1/LeTV4.1.apk) ·[下载 LeTV for tablet V4.2](https://github.com/bandunrourou/LeTV/releases/download/V4.2/LeTV4.2-tablet.apk) · [下载 LeTV for television V4.3](https://github.com/bandunrourou/LeTV/releases/download/V4.3/LeTV4.3-television.apk) ·  [问题反馈](https://github.com/bandunrourou/LeTV/issues)
 
 </div>
 
@@ -45,9 +45,10 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 版本 / 应用名 | 适用设备 | 说明 |
 | --- | --- | --- |
+| **V4.1 手机版 `LeTV`**（`LeTV4.1.apk`） | 手机、小尺寸平板 | 竖屏界面、旋转自动全屏、多方式投屏；4.1 修复了部分机型首页「搜索」按钮过小、点击无反应的问题 |
 | **V4.2 `LeTV for tablet`**（`LeTV4.2-tablet.apk`） | 平板 | 固定横屏、左侧竖向导航、遥控器焦点导航与完整投屏能力；**不内置解码器**，仅依赖系统 WebView（hls.js），安装包约 332 KB |
 | **V4.3 `LeTV for television`**（`LeTV4.3-television.apk`） | Android TV / 电视盒子 | 固定横屏、与平板版相同的宽屏布局与遥控器焦点导航；**内置 libVLC 3.7.0 软解模块**兜底电视无法解码的 m3u8 / TS 直播源；**去掉屏幕分享 / 投屏功能与显示**，仅保留 2 项必要权限，安装包约 40.6 MB |
-| **V4.1 手机版 `LeTV`**（`LeTV4.1.apk`） | 手机、小尺寸平板 | 竖屏界面、旋转自动全屏、多方式投屏；4.1 修复了部分机型首页「搜索」按钮过小、点击无反应的问题 |
+
 
 三个版本共用同一套前端与原生容器，并保留 3.29 红牛源搜索修复、3.28 直播全量索引等既有能力。4.4 阶段完成的横屏布局优化（侧栏品牌位、窄幅详情页与单行分集、直播单列频道与左上角频道名）已并入 4.2 平板版与 4.3 电视版。
 
