@@ -49,6 +49,10 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 两个版本共用同一套前端与原生能力，并保留 3.29 红牛源搜索修复、3.28 直播全量索引、3.27 屏幕镜像、3.26 投屏本地转发等全部既有能力。
 
+![LeTV for tablet/TV 首页（模拟运行）](screenshots/home-tv.png)
+
+> 上图为 `LeTV for tablet/TV` 横屏版首页在 1280×720 电视屏下的模拟运行截图：左侧竖向导航、搜索栏、影视榜单标签与 6 列海报网格，红色描边是遥控器默认焦点（搜索按钮）。海报为演示用示例图，实际运行时由榜单接口返回。
+
 ---
 
 ## 下载与安装
@@ -57,14 +61,14 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | [`LeTV4.2-TV.apk`](https://github.com/bandunrourou/LeTV/blob/main/LeTV4.2-TV.apk)（336,610 字节，约 329 KB） |
+| 安装包 | [`LeTV4.2-TV.apk`](https://github.com/bandunrourou/LeTV/blob/main/LeTV4.2-TV.apk)（336,622 字节，约 329 KB） |
 | 版本 | V4.2（versionCode 40） |
-| 应用名 | LeTV TV |
+| 应用名 | LeTV for tablet/TV |
 | 包名 | `com.letv.webview.tv`（独立包名，可与手机版共存） |
 | 系统要求 | Android 5.0（API 21）及以上；支持 Android TV 与平板 |
 | 屏幕方向 | 固定横屏（`sensorLandscape`） |
 | 签名 | 正式签名 `CN=LeTV`，v1 + v2 |
-| MD5 | `2a8e084c486f9e5ebf1be9df89b60140` |
+| MD5 | `307e587b85fe1201ace0417334e0abaf` |
 
 **手机版 V4.1（竖屏）**
 
@@ -251,7 +255,7 @@ LeTV 是一款面向 Android 的独立影视客户端：界面、脚本、播放
 
 ## 平板 / TV 横屏版
 
-横屏版与手机版共用同一套前端与原生代码，通过 Gradle product flavor `bigscreen` 打出独立安装包 `LeTV4.2-TV.apk`（包名 `com.letv.webview.tv`，应用名 LeTV TV），可与手机版同时安装。启动即固定横屏，不再依赖加速度传感器判定姿态。
+横屏版与手机版共用同一套前端与原生代码，通过 Gradle product flavor `bigscreen` 打出独立安装包 `LeTV4.2-TV.apk`（包名 `com.letv.webview.tv`，应用名 LeTV for tablet/TV），可与手机版同时安装。启动即固定横屏，不再依赖加速度传感器判定姿态。
 
 ### 界面布局
 
@@ -391,6 +395,8 @@ flowchart LR
 .
 ├── LeTV4.2-TV.apk                  平板 / TV 横屏版发行包（V4.2，独立包名）
 ├── README.md                       项目说明（本文件）
+├── screenshots/
+│   └── home-tv.png                 README 首页模拟运行截图（1280×720）
 └── android/
     ├── app/
     │   ├── build.gradle            版本号、SDK、签名、product flavor（mobile / bigscreen）
@@ -410,7 +416,7 @@ flowchart LR
     │       │   └── res/
     │       │       ├── values/bools.xml        默认 bigscreen=false（手机版）
     │       │       └── drawable-*/tv_banner.png  Android TV 桌面 banner（320×180 / 640×360）
-    │       └── bigscreen/res/      横屏版资源覆盖：bigscreen=true、应用名 LeTV TV
+    │       └── bigscreen/res/      横屏版资源覆盖：bigscreen=true、应用名 LeTV for tablet/TV
     ├── build.gradle                工程级构建脚本
     └── settings.gradle             模块与仓库配置
 ```
@@ -424,7 +430,7 @@ flowchart LR
 ```bash
 cd android
 
-# 平板 / TV 横屏版（LeTV TV）
+# 平板 / TV 横屏版（LeTV for tablet/TV）
 ./gradlew assembleBigscreenRelease \
   -x lintVitalBigscreenRelease -x lintVitalAnalyzeBigscreenRelease -x lintVitalReportBigscreenRelease
 
@@ -453,11 +459,11 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 
 | 项目 | 值 |
 | --- | --- |
-| 应用名 | LeTV TV |
+| 应用名 | LeTV for tablet/TV |
 | 包名 | `com.letv.webview.tv` |
 | 版本 | V4.2（versionCode 40） |
-| 安装包 | `LeTV4.2-TV.apk`（336,610 字节，约 329 KB） |
-| MD5 | `2a8e084c486f9e5ebf1be9df89b60140` |
+| 安装包 | `LeTV4.2-TV.apk`（336,622 字节，约 329 KB） |
+| MD5 | `307e587b85fe1201ace0417334e0abaf` |
 | 屏幕方向 | `sensorLandscape`（固定横屏） |
 | 最低系统 | Android 5.0（API 21） |
 | 目标系统 | Android 14（API 34） |
@@ -486,7 +492,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 **4.2 横屏版发行校验**
 
 - `apksigner verify`：v1 + v2 签名有效，证书与 3.10+ 发行版一致；`zipalign -c -v 4` 通过。
-- 包名 `com.letv.webview.tv`、应用名「LeTV TV」、versionCode 40 / versionName 4.2；屏幕方向 `sensorLandscape`，含 `LEANBACK_LAUNCHER` 桌面入口与 `tv_banner`，`leanback` 与 `touchscreen` 均为非必需。
+- 包名 `com.letv.webview.tv`、应用名「LeTV for tablet/TV」、versionCode 40 / versionName 4.2；屏幕方向 `sensorLandscape`，含 `LEANBACK_LAUNCHER` 桌面入口与 `tv_banner`，`leanback` 与 `touchscreen` 均为非必需。
 - 5 个 `assets` 文件与源码逐字节 SHA-256 一致；`classes.dex` 含 `isBigScreen`、`dispatchKeyEvent`、`enterTvFullscreen` 与 `tvFullscreenNow` 回调。
 - 权限仅 4 项最小集；未设置 `android:debuggable`，为发布构建。
 - 自动化校验：92 项 4.2 断言（含 Node 沙箱动态模拟焦点导航、播放控制、全屏入口与焦点路径）+ 17 项 4.1 UI 断言 + 24 项既有逻辑断言全部通过，JS 语法检查通过。
@@ -504,7 +510,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 
 | 版本 | MD5 |
 | --- | --- |
-| 4.2（横屏版） | `2a8e084c486f9e5ebf1be9df89b60140` |
+| 4.2（横屏版） | `307e587b85fe1201ace0417334e0abaf` |
 | 4.1（手机版） | `1a1278002b309bc814256f2be3a00759` |
 | 4.0 | `14972576eaec0af3cb168383bc17fe68` |
 | 3.29 | `7a8f470a544fc4cb47c39f14b5dd4264` |
@@ -515,7 +521,7 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 
 | 版本 | 类型 | 主要内容 |
 | --- | --- | --- |
-| **4.2** | 新增 | 平板 / TV 横屏版（`LeTV4.2-TV.apk`，独立包名 `com.letv.webview.tv`，应用名 LeTV TV）：左侧竖向导航、宽屏多列网格、详情 / 直播双栏、设置分栏；遥控器焦点导航与媒体键控制；Android TV 桌面入口与 banner；播放器「全屏」按钮与原生手势注入 |
+| **4.2** | 新增 | 平板 / TV 横屏版（`LeTV4.2-TV.apk`，独立包名 `com.letv.webview.tv`，应用名 LeTV for tablet/TV）：左侧竖向导航、宽屏多列网格、详情 / 直播双栏、设置分栏；遥控器焦点导航与媒体键控制；Android TV 桌面入口与 banner；播放器「全屏」按钮与原生手势注入 |
 | 4.1 | 修复 | 首页搜索按钮补齐 46px 热区与最小宽度；关闭 overview 缩放、固定字体缩放；支持回车搜索 |
 | 4.0 | 正式版 | 以 3.29 为稳定基线升版本号，功能代码零改动 |
 | 3.29 | 修复 | 红牛源搜索无结果：Java TLS 指纹被 Cloudflare 拦截，改为 WebView XHR 分流 |
@@ -567,13 +573,13 @@ copy /Y android\app\build\outputs\apk\mobile\release\app-mobile-release.apk app-
 请确认正在播放且未开启旋转锁定（全屏右上角锁形按钮）。应用通过加速度传感器持续判定姿态，横置即可进入；锁定状态下旋转不会切换。大屏横屏版不启用旋转自动全屏，请使用播放器「全屏」按钮。
 
 **Q：横屏版和手机版有什么区别？该装哪个？**
-两者功能一致、包名独立、可同时安装。手机装 V4.1 手机版（竖屏界面、旋转自动全屏）；平板、电视、盒子装 V4.2 横屏版（LeTV TV，固定横屏、左侧竖向导航、宽屏双栏布局、遥控器焦点导航）。
+两者功能一致、包名独立、可同时安装。手机装 V4.1 手机版（竖屏界面、旋转自动全屏）；平板、电视、盒子装 V4.2 横屏版（LeTV for tablet/TV，固定横屏、左侧竖向导航、宽屏双栏布局、遥控器焦点导航）。
 
 **Q：横屏版在电视上怎么用遥控器操作？**
 方向键按屏幕位置移动红色焦点环，确定键点击焦点元素；焦点在视频上（或全屏时）确定键播放 / 暂停、左右键快退 / 快进 10 秒；媒体键的上一曲 / 下一曲切换频道或剧集；返回键退出全屏或返回上一级。播放器右上角有「全屏」按钮，焦点在视频上按「上」即可选中。完整按键表见「平板 / TV 横屏版」。
 
 **Q：电视上按遥控器没反应或找不到焦点？**
-请确认安装的是 `LeTV4.2-TV.apk`（应用名 LeTV TV，包名 `com.letv.webview.tv`）；手机版不消费遥控器方向键。若焦点丢失，按任意方向键或确定键会自动回到当前页面的默认焦点（首页搜索、详情播放器、直播首个频道等）。
+请确认安装的是 `LeTV4.2-TV.apk`（应用名 LeTV for tablet/TV，包名 `com.letv.webview.tv`）；手机版不消费遥控器方向键。若焦点丢失，按任意方向键或确定键会自动回到当前页面的默认焦点（首页搜索、详情播放器、直播首个频道等）。
 
 **Q：横屏版全屏后怎么退出？会自动全屏吗？**
 按遥控器返回键即可退出全屏回到详情 / 直播页。横屏版固定横屏，不会根据设备方向自动进出全屏，全屏只由「全屏」按钮触发。
